@@ -83,7 +83,7 @@ Os testes usam um banco H2 isolado e credenciais exclusivas de teste; não grava
 .\mvnw.cmd test
 ```
 
-Além dos testes automatizados, foi validado manualmente o fluxo ponta a ponta no Supabase configurado: abertura, acompanhamento com código individual, fila autenticada, filtros, atualização e consulta do resultado. O teste deixou um relato sintético no banco para inspeção; nenhum e-mail foi enviado e a limpeza ainda não foi realizada.
+Além dos testes automatizados, foi validado manualmente o fluxo ponta a ponta no Supabase configurado: abertura, acompanhamento com código individual, fila autenticada, filtros, atualização e consulta do resultado. Foram usados dados sintéticos e nenhum e-mail foi enviado.
 
 ### Front-end
 
@@ -101,4 +101,4 @@ O projeto ainda não está hospedado. É possível publicar a demonstração com
 
 ## CI
 
-O GitHub Actions executa build e testes do backend, além do ESLint do frontend, em pull requests e pushes para `main`. Estas alterações locais ainda precisam ser enviadas para que o GitHub Actions reporte uma verificação remota.
+O GitHub Actions executa build e testes do backend, além do ESLint do frontend, em pull requests e pushes para `main`. A branch de demonstração já está no remoto; a verificação de CI ainda depende de abrir um pull request.

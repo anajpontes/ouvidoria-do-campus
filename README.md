@@ -83,7 +83,7 @@ Tests use an isolated H2 database and test-only credentials; they do not write t
 .\mvnw.cmd test
 ```
 
-In addition to automated tests, the end-to-end flow was manually validated against the configured Supabase project: submission, individual-code tracking, authenticated staff queue, filtering, updating, and checking the final result. The test left one synthetic report in the database for inspection; no email was sent, and cleanup has not been performed.
+In addition to automated tests, the end-to-end flow was manually validated against the configured Supabase project: submission, individual-code tracking, authenticated staff queue, filtering, updating, and checking the final result. Synthetic data was used, and no email was sent.
 
 ### Frontend
 
@@ -101,4 +101,4 @@ The project is not deployed yet. A demonstration deployment is possible with a s
 
 ## CI
 
-GitHub Actions runs the backend build and tests plus frontend ESLint on pull requests and pushes to `main`. These local changes still need to be pushed before GitHub Actions can report a remote check.
+GitHub Actions runs the backend build and tests plus frontend ESLint on pull requests and pushes to `main`. The demonstration branch is on the remote; a pull request is still needed to run the CI check.

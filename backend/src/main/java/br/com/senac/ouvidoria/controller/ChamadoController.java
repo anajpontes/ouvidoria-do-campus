@@ -5,6 +5,8 @@ import br.com.senac.ouvidoria.service.ConsultarChamadoService;
 import br.com.senac.ouvidoria.service.FollowUpCodeService;
 import br.com.senac.ouvidoria.service.RegistrarChamadoService;
 import jakarta.validation.Valid;
+import java.nio.ByteBuffer;
+import java.util.Base64;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -34,7 +36,7 @@ public class ChamadoController {
     public ResponseEntity<ChamadoCriadoResponse> criar(
             @Valid @RequestBody CriarChamadoRequest request) {
         Chamado chamado = new Chamado();
-        chamado.setProtocolo(UUID.randomUUID().toString());
+            chamado.setProtocolo(novoProtocolo());
         chamado.setTitulo(request.title().strip());
         chamado.setDescricao(request.description().strip());
         chamado.setLocalizacao(request.location().strip());
@@ -60,5 +62,14 @@ public class ChamadoController {
                         chamado.getUpdatedAt(),
                         chamado.getRespostaEquipe())))
                 .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    private static String novoProtocolo() {
+        UUID value = UUID.randomUUID();
+        byte[] bytes = ByteBuffer.allocate(Long.BYTES * 2)
+                .putLong(value.getMostSignificantBits())
+                .putLong(value.getLeastSignificantBits())
+                .array();
+        return "OUV-" + Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
     }
 }

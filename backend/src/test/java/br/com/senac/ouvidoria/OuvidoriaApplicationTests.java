@@ -126,6 +126,8 @@ class OuvidoriaApplicationTests {
 
 		String protocol = objectMapper.readTree(response).get("protocol").asText();
 		String accessCode = objectMapper.readTree(response).get("accessCode").asText();
+		assertTrue(protocol.matches("OUV-[A-Za-z0-9_-]{22}"));
+		assertEquals(22, accessCode.length());
 		Chamado chamado = chamadoRepository.findByProtocolo(protocol).orElseThrow();
 		AcompanhamentoPrivado acompanhamento = acompanhamentoRepository
 				.findById(chamado.getId())
@@ -219,6 +221,13 @@ class OuvidoriaApplicationTests {
 		assertNotEquals(firstCode, secondCode);
 		assertTrue(followUpCodeService.matches("TEST-FOLLOW-UP-A", firstCode));
 		assertFalse(followUpCodeService.matches("TEST-FOLLOW-UP-B", firstCode));
+	}
+
+	@Test
+	void acceptsPreviouslyIssuedFullLengthFollowUpCode() {
+		assertTrue(followUpCodeService.matches(
+				"TEST-FOLLOW-UP-LEGACY",
+				"r8Inq_3HVbIQblx07JTaIkmfgOn0DT0kCRLthrecqSM"));
 	}
 
 	@Test

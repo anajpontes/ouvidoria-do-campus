@@ -6,10 +6,10 @@ Este guia descreve o estado desta cópia de trabalho, não apenas o último comm
 
 - **Branch local atual:** `feat/mvp-final-demo`.
 - **Base:** `origin/feat/conexao-abertura-chamado`, no commit `2a499c1`.
-- A branch é local e contém alterações ainda não commitadas. Nada foi enviado ao remoto, e `main` não foi alterada.
-- O guia de continuidade também está novo e ainda não commitado.
+- A branch `feat/mvp-final-demo` foi enviada ao remoto; `main` não foi alterada.
+- Confira `git status` antes de trocar de computador: alterações locais não commitadas não são transferidas pelo `git fetch`.
 
-Para continuar exatamente este trabalho em outro computador, será necessário primeiro transferir as alterações locais (por commit/push autorizado, patch ou cópia dos arquivos). Apenas `git fetch` não transfere o estado atual. Não faça merge em `main` nem aplique migrations sem aprovação.
+Para continuar o estado commitado em outro computador, faça `git fetch` e confira a branch remota. Os ajustes locais pendentes precisam ser transferidos separadamente. Não faça merge em `main` nem aplique migrations sem aprovação.
 
 Confira sempre:
 
@@ -29,7 +29,8 @@ git log -1 --oneline
 - CORS configurável por `FRONTEND_ORIGINS`; testes executam em H2 isolado.
 - GitHub Actions configurado para executar `mvn verify` no backend e ESLint no frontend em pull requests e pushes para `main`; as verificações remotas ainda dependem de enviar as alterações.
 - A suíte automatizada tem 15 testes e usa H2 isolado.
-- Teste ponta a ponta no Supabase configurado passou para abertura, código individual, acompanhamento, fila autenticada, filtros e atualização. Um único relato sintético permanece no banco; nenhum e-mail foi enviado.
+- Teste ponta a ponta no Supabase configurado passou para abertura, código individual, acompanhamento, fila autenticada, filtros e atualização. Os três registros identificados como testes foram removidos; nenhum e-mail foi enviado.
+- Protocolos novos usam `OUV-` mais 22 caracteres; códigos de acesso novos têm 22 caracteres. Códigos longos já emitidos continuam aceitos.
 
 ## Limitações importantes
 
@@ -40,7 +41,7 @@ Esta é uma demonstração, não uma versão pronta para relatos reais:
 - O login da equipe é uma única credencial HTTP Basic, não Supabase Auth; a interface mantém o header de autenticação em `sessionStorage`.
 - Não há envio real de e-mail, upload de fotos ou classificação por IA.
 - Classificação/prioridade são valores preenchidos ou revisados manualmente.
-- A conexão com o Supabase e a validação do esquema foram confirmadas ao iniciar o backend; o teste ponta a ponta foi concluído com dados sintéticos e deixou um relato para inspeção.
+- A conexão com o Supabase e a validação do esquema foram confirmadas ao iniciar o backend; o teste ponta a ponta foi concluído com dados sintéticos e os registros de teste identificados foram removidos.
 - O responsável pelo banco ainda deve confirmar qualquer alteração de esquema/migration. Hibernate valida o esquema, mas não o cria nem altera.
 - O envio exige e-mail, que fica cifrado e sempre oculto da equipe. A tela explica essa política; não há envio de e-mail.
 - O workflow inclui `mvn verify` e ESLint; a execução remota, proteção da `main` e revisão de PR ainda devem ser verificadas no GitHub após envio autorizado.
@@ -72,16 +73,16 @@ Abra `http://localhost:5500`. A API padrão é `http://localhost:8080`; a URL po
 ## Próximos passos reais
 
 1. Executar a suíte de testes e revisar o diff completo antes de qualquer commit.
-2. Resolver a divergência com o briefing: ele prevê escolha de visibilidade, mas a política atual exige e-mail e o mantém privado.
+2. Resolver a divergência com o briefing: ele prevê escolha de visibilidade, mas a política atual exige e mantém o e-mail privado.
 3. Decidir se o código individual precisa de expiração, limite de tentativas ou recuperação por e-mail antes de uso real.
-4. Após autorização para enviar as alterações, confirmar CI remota, revisão de PR e proteção da `main`.
+4. Abrir um pull request para executar a CI remota e solicitar revisão; verificar também a proteção da `main`.
 5. A classificação por IA é uma pendência separada que a equipe quer avaliar. Upload de fotos é opcional no briefing e pode ficar fora do MVP se isso for registrado.
 6. Deploy não é necessário para demonstrar localmente; se for publicado, exigir HTTPS, URLs finais, CORS restrito e segredos configurados no provedor.
 
 ## Prompt para continuar com o Copilot
 
 ```text
-Leia docs/CONTINUIDADE_BACKEND_OUTRO_PC.pt-BR.md, README.pt-BR.md e docs/BACKEND_SUPABASE_CONTRACT_DRAFT.pt-BR.md. Primeiro confira o estado do Git: a branch feat/mvp-final-demo e as alterações locais ainda não commitadas são importantes e não podem ser descartadas. Não suponha que o remoto contém este trabalho.
+Leia docs/CONTINUIDADE_BACKEND_OUTRO_PC.pt-BR.md, README.pt-BR.md e docs/BACKEND_SUPABASE_CONTRACT_DRAFT.pt-BR.md. Confira o estado do Git: a branch feat/mvp-final-demo está no remoto, mas preserve quaisquer alterações locais não commitadas, incluindo a configuração de porta feita apenas para o teste. Não descarte arquivos do usuário.
 
 Os fluxos de abertura, consulta por código individual e fila administrativa já estão implementados nesta cópia. Não os reimplemente. Rode os testes e revise as alterações antes de sugerir commits. Não faça push, merge, migrations ou deploy sem autorização explícita. Não exponha credenciais nem use dados reais: o código individual é mostrado uma vez e a equipe usa HTTP Basic de demonstração. Explique divergências em português e deixe claro que envio de e-mail, Supabase Auth, upload de fotos e IA real ainda faltam.
 ```

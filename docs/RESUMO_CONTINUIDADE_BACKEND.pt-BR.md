@@ -6,8 +6,8 @@ Para contexto de trabalho entre computadores, consulte [CONTINUIDADE_BACKEND_OUT
 
 - Branch local: `feat/mvp-final-demo`.
 - Base: `origin/feat/conexao-abertura-chamado` (`2a499c1`).
-- As alterações desta branch não estão commitadas nem no remoto. `main` não foi alterada.
-- Não descarte nem substitua o estado local ao trocar de computador.
+- A branch `feat/mvp-final-demo` foi enviada ao remoto; `main` não foi alterada.
+- Antes de trocar de computador, confira o estado local: alterações não commitadas não são transferidas pelo `git fetch`.
 
 ## Implementado nesta cópia
 
@@ -17,12 +17,13 @@ Para contexto de trabalho entre computadores, consulte [CONTINUIDADE_BACKEND_OUT
 - `PATCH /api/admin/chamados/{id}`: edição de status, tipo/prioridade revisados e resposta da equipe.
 - Páginas frontend de consulta, login demo e fila administrativa.
 - Testes com H2, CORS configurável e workflow GitHub Actions com `mvn verify` e ESLint.
-- Conexão ao Supabase e validação do esquema confirmadas na inicialização. O teste ponta a ponta com dados sintéticos passou para abertura, acompanhamento, fila, filtros e atualização; um relato sintético permanece no banco, sem limpeza.
+- Conexão ao Supabase e validação do esquema confirmadas na inicialização. O teste ponta a ponta com dados sintéticos passou para abertura, acompanhamento, fila, filtros e atualização; os três registros identificados como testes foram removidos, e os demais foram preservados.
+- Os novos protocolos têm formato compacto com prefixo `OUV-`; códigos de acesso novos têm 22 caracteres, e códigos longos já emitidos continuam aceitos.
 
 ## O que falta para cumprir o briefing (sem contar a IA)
 
 - A opção de relato com menos dados pessoais: hoje o e-mail é obrigatório, embora o briefing peça uma opção identificada ou com menos dados à mostra e explicação das consequências.
-- Preparar o acompanhamento para uso real: o código agora é individual, mas não é enviado por e-mail, não pode ser recuperado e ainda não há expiração nem limitação de tentativas.
+- Preparar o acompanhamento para uso real: o código individual não é enviado por e-mail, não pode ser recuperado e ainda não há expiração nem limitação de tentativas.
 - Autenticação/autorização apropriadas para a equipe: HTTP Basic com uma credencial de demonstração não é adequada para dados reais.
 - Confirmar no GitHub a execução remota da CI, proteção da `main` e revisão de PR; o workflow localmente configurado inclui build/testes do backend e lint do frontend.
 - Confirmar com o responsável qualquer mudança de esquema/migration; a aplicação valida o esquema existente e não o altera.
@@ -33,4 +34,4 @@ O código individual é mostrado apenas na abertura e não pode ser recuperado s
 
 ## Validação
 
-Os testes automatizados usam H2 isolado e não precisam de conexão Supabase. O teste ponta a ponta no Supabase configurado passou com dados fictícios; há um registro sintético pendente de limpeza. O runtime normal requer configuração local no `.env`, que não deve ser commitado.
+Os testes automatizados usam H2 isolado e não precisam de conexão Supabase. O teste ponta a ponta no Supabase configurado passou com dados fictícios; três registros claramente identificados como testes foram removidos e dois registros não identificados como teste foram preservados. O runtime normal requer configuração local no `.env`, que não deve ser commitado.
