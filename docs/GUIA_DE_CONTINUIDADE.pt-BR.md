@@ -25,18 +25,18 @@ Não acrescentem funcionalidades fora do MVP sem decisão explícita da equipe.
 - O front-end deve consumir a API real do back-end. Não inventem endpoints nem apresentem dados simulados como se fossem reais.
 - Não adicionem frameworks ou dependências sem aprovação da equipe.
 
-O back-end ainda está no início: a entidade `Chamado` está vazia e não há endpoints da API. A conexão PostgreSQL é configurada pelas variáveis de ambiente `SUPABASE_DB_URL`, `SUPABASE_DB_USERNAME` e `SUPABASE_DB_PASSWORD`; não versionem credenciais. Antes de integrar telas, leiam o código atual e confirmem os endpoints, métodos, JSON e tratamento de erros.
+O backend implementa `POST /api/chamados`, que valida título, descrição, local e e-mail obrigatório, grava o chamado e o e-mail cifrado em uma transação e devolve o protocolo, o status inicial e a data de criação. A conexão PostgreSQL é configurada pelas variáveis `SUPABASE_DB_URL`, `SUPABASE_DB_USERNAME` e `SUPABASE_DB_PASSWORD`; a chave AES fica em `FOLLOW_UP_EMAIL_ENCRYPTION_KEY`. Não versionem credenciais nem a chave. O envio de e-mail, o acompanhamento por código, as rotas da secretaria e a classificação real por IA ainda não existem.
 
 ## Regras decididas para os relatos
 
 - O reclamante informa título, descrição e local; a foto é opcional.
-- O reclamante pode informar um e-mail opcional para receber protocolo e acompanhar a reclamação.
-- A consulta pela tela exige confirmar um código enviado para esse e-mail.
+- O e-mail é obrigatório na abertura, conforme a decisão de 27/11/2026.
+- Nesta etapa, o protocolo é exibido na tela; o sistema ainda não envia e-mail nem permite consulta por código.
 - O e-mail serve somente para acompanhamento e não pode ficar visível nem acessível à secretaria.
 - A equipe da secretaria precisa de login para acessar a fila.
 - A classificação e a prioridade sugeridas pela IA precisam de revisão humana.
 
-As regras acima são requisitos do produto, não significam que já estejam implementadas no back-end. Em especial, a privacidade do e-mail só estará garantida quando a API e o armazenamento impedirem seu acesso pela secretaria.
+As regras acima são requisitos do produto, não significam que já estejam todas implementadas no back-end. A API atual cifra e separa o e-mail e não o inclui na resposta da abertura; o acompanhamento por código ainda não está implementado.
 
 Não inventem autenticação, formato/expiração/reenvio de código, armazenamento de fotos ou regras de classificação e prioridade. Se forem necessários e ainda não estiverem decididos, perguntem à equipe antes de implementar.
 
@@ -47,15 +47,15 @@ A primeira tela está em:
 - `frontend/index.html`
 - `frontend/styles.css`
 
-Ela contém o formulário visual do reclamante, é responsiva e inclui a explicação sobre o e-mail. O botão de envio está intencionalmente desabilitado até existir uma API real. Login da secretaria, consulta por código, integração e fila ainda não foram implementados.
+Ela contém um formulário responsivo ligado a `POST /api/chamados`; o protocolo retornado é exibido na tela. O e-mail é obrigatório. O campo de foto foi removido até existir integração de armazenamento. Login da secretaria, consulta por código, fila e classificação por IA ainda não foram implementados. A interface local pode ser servida na porta 5500; a API precisa estar disponível em `http://localhost:8080`. `CorsConfig` permite `http://localhost:5500`, `http://127.0.0.1:5500` e `http://localhost:3000`; a origem opaca `null` é rejeitada.
 
 Para visualizar a tela, execute na raiz do repositório:
 
 ```powershell
-python -m http.server 4173 --directory frontend
+python -m http.server 5500 --directory frontend
 ```
 
-Depois abra <http://localhost:4173>. Encerre o servidor com `Ctrl+C`.
+Depois abra <http://localhost:5500>. Encerre o servidor com `Ctrl+C`. O formulário não envia foto e não envia o protocolo por e-mail.
 
 ## Processo para cada etapa
 

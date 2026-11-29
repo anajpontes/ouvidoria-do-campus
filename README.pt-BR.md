@@ -77,17 +77,21 @@ cd backend
 
 O Spring Boot carrega o `.env` local ao iniciar dentro da pasta `backend`. A URL e o usuário do **Session Pooler** do Supabase já têm valores padrão em `application.properties`; use variáveis de ambiente para substituí-los somente se os dados de conexão forem diferentes.
 
-Antes de iniciar o backend pela primeira vez, confira no Table Editor se as tabelas já existem. Se estiverem ausentes, execute uma única vez a migration aprovada em [docs/sql/001_create_ouvidoria_tables.sql](docs/sql/001_create_ouvidoria_tables.sql) pelo SQL Editor do Supabase. O Hibernate está em modo `validate` e não cria nem altera tabelas.
+Antes de iniciar o backend pela primeira vez, confirme com a pessoa responsável pelo banco se o esquema foi aprovado e confira se as tabelas já existem. Se estiver aprovado e estiverem ausentes, execute uma única vez [docs/sql/001_create_ouvidoria_tables.sql](docs/sql/001_create_ouvidoria_tables.sql) pelo SQL Editor do Supabase. O Hibernate está em modo `validate` e não cria nem altera tabelas.
 
 ### Front-end
 
-```bash
-# comandos para instalar dependências e subir o front-end
+Inicie o backend com as credenciais do Supabase e a chave de criptografia necessárias. Depois, sirva o frontend estático a partir da raiz do repositório:
+
+```powershell
+python -m http.server 5500 --directory frontend
 ```
+
+Abra `http://localhost:5500`. O formulário envia um `POST` JSON para `http://localhost:8080/api/chamados` e exibe o protocolo retornado. Upload de fotos, envio de e-mail e acompanhamento por código ainda não estão disponíveis. O CORS permite `http://localhost:5500`, `http://127.0.0.1:5500` e `http://localhost:3000`; a origem opaca `null` é intencionalmente rejeitada.
 
 ## CI/CD
 
-(descrevam a pipeline de GitHub Actions: o que roda em cada PR e em cada push na `main` — no mínimo build, lint e testes)
+O workflow atual do GitHub Actions apenas baixa o repositório e imprime uma mensagem em pushes para `main`; ainda não há verificações automáticas de compilação e testes.
 
 ## Deploy
 

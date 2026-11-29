@@ -48,3 +48,10 @@ Copy the template below whenever you need a new entry.
 - **What the AI generated:** A JSON submission endpoint, UUID protocol generation, JPA mapping aligned with the current schema proposal, AES-GCM email encryption using an environment key, and tests/documentation.
 - **What the team kept:** The `POST /api/chamados` route, UUID protocol, required email stored separately with AES-GCM, and a response that omits the email. The application's database is integrated with Supabase PostgreSQL; tests use isolated H2.
 - **What the team corrected or rejected, and why:** The initial SQLite configuration was replaced with Supabase per the team's decision. Email-code delivery, staff endpoints, photo upload, and real AI classification remain deferred because their providers/policies or authentication are not yet approved. Real credentials were not added to the repository.
+
+### 28/11/2026 — Frontend report submission
+
+- **Main prompt:** Connect the existing report form to the real backend endpoint, keep email required, and avoid presenting unsupported photo upload as available.
+- **What the AI generated:** A browser `fetch` submission, success/error feedback, local CORS configuration for explicit development origins, and a local ignored environment file with a generated AES key.
+- **What the team kept:** The form submits the existing API contract and displays its protocol; photo upload and email delivery remain clearly marked as unavailable.
+- **What the team corrected or rejected, and why:** The opaque `null` CORS origin was not allowed because it can grant browser access to sandboxed/file-origin pages. No database password was added; the local environment file retains a clear placeholder.

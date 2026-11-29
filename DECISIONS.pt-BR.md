@@ -72,3 +72,9 @@ Copiem o modelo abaixo sempre que precisarem de uma entrada nova.
 - **Decisão:** Implementar `POST /api/chamados` com JSON contendo `title`, `description`, `location` e `email` obrigatório. Retornar protocolo UUID aleatório, status inicial e data de criação, nunca o e-mail. Armazenar o e-mail separado usando AES-GCM com uma chave Base64 de 32 bytes fornecida por `FOLLOW_UP_EMAIL_ENCRYPTION_KEY`; usar Supabase PostgreSQL como banco de dados.
 - **Alternativas consideradas:** Manter somente o serviço de persistência sem rota HTTP, armazenar o e-mail em texto puro ou expor uma rota da secretaria antes de haver autenticação.
 - **Motivo:** Disponibilizar uma API real e testável para abertura de relatos, protegendo o e-mail privado e mantendo a validação do esquema existente. Envio/consulta de código, rotas da secretaria, fotos e IA real continuam como etapas separadas.
+
+## 28/11/2026 — Envio de relatos pelo frontend
+
+- **Decisão:** Manter o e-mail obrigatório, enviar o formulário para `POST /api/chamados` e exibir o protocolo retornado na tela. Adiar o upload de fotos porque o backend ainda não tem integração com armazenamento. Não prometer envio de e-mail nem acompanhamento por código antes de implementar essas funções.
+- **Alternativas consideradas:** Manter o botão de envio desabilitado, aceitar uma foto que a API não consegue armazenar ou prometer acompanhamento que ainda não existe.
+- **Motivo:** Tornar real o fluxo de abertura sem apresentar como funcionais recursos ainda indisponíveis.

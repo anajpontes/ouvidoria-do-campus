@@ -48,3 +48,10 @@ Copiem o modelo abaixo sempre que precisarem de uma entrada nova.
 - **O que a IA gerou:** Uma rota JSON de abertura, geração de protocolo UUID, mapeamento JPA alinhado à proposta atual de esquema, criptografia AES-GCM do e-mail com chave de ambiente, além de testes e documentação.
 - **O que o time aproveitou:** A rota `POST /api/chamados`, o protocolo UUID, o e-mail obrigatório armazenado separadamente com AES-GCM e uma resposta sem esse dado. O banco da aplicação foi integrado ao PostgreSQL do Supabase; os testes usam H2 isolado.
 - **O que o time corrigiu ou rejeitou, e por quê:** A configuração SQLite inicial foi substituída pelo Supabase conforme decisão da equipe. Envio/validação de código, rotas da secretaria, upload de fotos e classificação real por IA continuam adiados porque provedores/políticas ou autenticação ainda não foram aprovados. Credenciais reais não foram adicionadas ao repositório.
+
+### 28/11/2026 — Envio de relatos pelo frontend
+
+- **Prompt principal:** Integrar o formulário existente ao endpoint real do backend, manter o e-mail obrigatório e não apresentar o upload de fotos indisponível como funcional.
+- **O que a IA gerou:** Envio pelo navegador com `fetch`, mensagens de sucesso/erro, configuração de CORS para origens de desenvolvimento explícitas e um arquivo local ignorado pelo Git com uma chave AES gerada.
+- **O que o time aproveitou:** O formulário envia o contrato existente da API e exibe o protocolo; upload de fotos e envio de e-mail continuam claramente identificados como indisponíveis.
+- **O que o time corrigiu ou rejeitou, e por quê:** A origem CORS opaca `null` não foi liberada porque pode conceder acesso no navegador a páginas isoladas ou abertas como arquivo. Nenhuma senha do banco foi adicionada; o arquivo local mantém um placeholder explícito.

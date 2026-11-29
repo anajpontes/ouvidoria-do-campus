@@ -72,3 +72,9 @@ Copy the template below whenever you need a new entry.
 - **Decision:** Implement `POST /api/chamados` with JSON fields `title`, `description`, `location`, and required `email`. Return a random UUID protocol, initial status, and creation time, but never the email. Store the email separately using AES-GCM with a 32-byte Base64 key supplied through `FOLLOW_UP_EMAIL_ENCRYPTION_KEY`, using Supabase PostgreSQL as the database.
 - **Alternatives considered:** Keep only the persistence service without an HTTP route, store the email in plaintext, or expose a staff-facing route before authentication is available.
 - **Rationale:** Provide a real, testable report-submission API while protecting the private email and validating against the existing schema. Code delivery/lookup, staff routes, photos, and real AI remain separate pending work.
+
+## 28/11/2026 — Frontend report submission
+
+- **Decision:** Keep email required, submit the form to `POST /api/chamados`, and show the returned protocol on screen. Defer photo upload because the backend has no storage integration. Do not claim email delivery or code-based tracking until those features are implemented.
+- **Alternatives considered:** Keep the submit button disabled, accept a photo that the API cannot store, or promise follow-up that is not available.
+- **Rationale:** Make the report-creation flow real without presenting unsupported features as functional.

@@ -18,7 +18,9 @@ import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.ObjectMapper;
 
 import static org.springframework.http.MediaType.APPLICATION_JSON;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -139,6 +141,26 @@ class OuvidoriaApplicationTests {
 				.andExpect(status().isBadRequest());
 
 		assertEquals(countBefore, chamadoRepository.count());
+	}
+
+	@Test
+	void allowsConfiguredFrontendOriginForCorsPreflight() throws Exception {
+		mockMvc.perform(options("/api/chamados")
+						.header("Origin", "http://localhost:5500")
+						.header("Access-Control-Request-Method", "POST")
+						.header("Access-Control-Request-Headers", "content-type"))
+				.andExpect(status().isOk())
+				.andExpect(header().string("Access-Control-Allow-Origin", "http://localhost:5500"));
+	}
+
+	@Test
+	void rejectsNullOriginForCorsPreflight() throws Exception {
+		mockMvc.perform(options("/api/chamados")
+						.header("Origin", "null")
+						.header("Access-Control-Request-Method", "POST")
+						.header("Access-Control-Request-Headers", "content-type"))
+				.andExpect(status().isForbidden())
+				.andExpect(header().doesNotExist("Access-Control-Allow-Origin"));
 	}
 
 	@Test

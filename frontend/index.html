@@ -37,7 +37,7 @@
         <span class="required-note"><span aria-hidden="true">*</span> Obrigatório</span>
       </div>
 
-      <form>
+      <form id="report-form">
         <div class="field">
           <label for="title">Título do relato <span aria-hidden="true">*</span></label>
           <input id="title" name="title" type="text" placeholder="Ex.: Projetor da sala não liga" required>
@@ -54,25 +54,19 @@
           <input id="location" name="location" type="text" placeholder="Ex.: Bloco B, sala 12" required>
         </div>
 
-        <div class="field">
-          <label for="photo">Foto <span class="optional">(opcional)</span></label>
-          <input class="file-input" id="photo" name="photo" type="file" accept="image/*">
-          <span class="field-hint">Se possível, anexe uma imagem que ajude a mostrar o problema.</span>
-        </div>
-
         <fieldset class="follow-up">
-          <legend>Quer acompanhar este relato?</legend>
-          <p>Informe seu e-mail para receber um protocolo e atualizações. O e-mail será usado somente para acompanhamento, ficará oculto para a secretaria e não será exibido à equipe que analisa os relatos.</p>
-          <label for="email">E-mail <span class="optional">(opcional)</span></label>
-          <input id="email" name="email" type="email" autocomplete="email" placeholder="voce@exemplo.com">
-          <span class="field-hint">Para consultar o relato nesta tela, será necessário confirmar um código enviado para este e-mail.</span>
+          <legend>Contato para o relato</legend>
+          <p>O e-mail é obrigatório para registrar o relato. Ele é armazenado cifrado e não aparece na resposta da API. O sistema ainda não envia mensagens nem permite acompanhar o status; o protocolo será exibido nesta tela.</p>
+          <label for="email">E-mail <span aria-hidden="true">*</span></label>
+          <input id="email" name="email" type="email" autocomplete="email" placeholder="voce@exemplo.com" required>
         </fieldset>
 
         <div class="form-footer">
           <p><span aria-hidden="true">*</span> Campos obrigatórios</p>
-          <button type="button" disabled aria-describedby="availability-note">Enviar relato</button>
+          <button type="submit">Enviar relato</button>
         </div>
-        <p class="availability-note" id="availability-note">O envio será habilitado quando a conexão segura com o sistema estiver pronta.</p>
+        <p class="availability-note">Não inclua dados pessoais na descrição do relato.</p>
+        <p class="form-feedback" id="form-feedback" role="status" aria-live="polite" hidden></p>
       </form>
     </section>
   </main>
@@ -81,5 +75,6 @@
     <span>Ouvidoria do Campus</span>
     <span>Um campus melhor começa com a escuta.</span>
   </footer>
+  <script src="app.js" defer></script>
 </body>
 </html>

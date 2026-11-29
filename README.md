@@ -77,17 +77,21 @@ cd backend
 
 Spring Boot loads the local `.env` file when starting from the `backend` directory. The Supabase **Session Pooler** URL and username have defaults in `application.properties`; override them with environment variables only if your connection details differ.
 
-Before starting the backend for the first time, check the Table Editor to see whether the tables already exist. If they are absent, run the approved migration in [docs/sql/001_create_ouvidoria_tables.sql](docs/sql/001_create_ouvidoria_tables.sql) once from the Supabase SQL Editor. Hibernate is set to `validate` and will not create or alter tables.
+Before starting the backend for the first time, confirm with the database owner that the schema script is approved and check whether the tables already exist. If approved and absent, run [docs/sql/001_create_ouvidoria_tables.sql](docs/sql/001_create_ouvidoria_tables.sql) once from the Supabase SQL Editor. Hibernate is set to `validate` and will not create or alter tables.
 
 ### Front-end
 
-```bash
-# commands to install dependencies and start the front-end
+Start the backend with the required Supabase credentials and encryption key, then serve the static frontend from the repository root:
+
+```powershell
+python -m http.server 5500 --directory frontend
 ```
+
+Open `http://localhost:5500`. The form sends a JSON `POST` to `http://localhost:8080/api/chamados` and displays the returned protocol. Photo upload, email delivery, and code-based tracking are not available yet. CORS allows `http://localhost:5500`, `http://127.0.0.1:5500`, and `http://localhost:3000`; the opaque `null` origin is intentionally rejected.
 
 ## CI/CD
 
-(describe the GitHub Actions pipeline: what runs on each PR and on each push to `main` — at a minimum, build, lint and tests)
+The current GitHub Actions workflow only checks out the repository and prints a message on pushes to `main`; automated build and test checks are not configured yet.
 
 ## Deploy
 
