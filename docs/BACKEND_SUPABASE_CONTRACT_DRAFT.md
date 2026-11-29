@@ -6,7 +6,7 @@
 
 The backend uses Java 17, Spring Boot, Spring Data JPA, and Supabase PostgreSQL. Reports contain a title, description, and location; email is required, AES-GCM encrypted, and stored separately. The staff API does not return the email.
 
-The project brief calls for secretary authentication and AI-assisted classification/priority with human review. AI is not integrated. Tracking codes are unique per report and shown on submission, so tracking does not depend on email delivery. Staff access uses environment-configured HTTP Basic authentication. Do not use real or sensitive data with this temporary staff login.
+The project brief calls for secretary authentication and AI-assisted classification/priority with human review. The backend can use Gemini when `GEMINI_API_KEY` is configured; it sends only title, description, and location, never email. The queue pre-fills suggestions, keeps them separate from reviewed fields, and requires type, priority, and `humanReviewConfirmed: true` in every update. Without a key, on provider failure, or on an invalid response, the report is saved without a suggestion for manual classification. Tracking codes are unique per report and shown on submission, so tracking does not depend on email delivery. Staff access uses environment-configured HTTP Basic authentication. Do not use real or sensitive data with this temporary staff login.
 
 ## Local configuration
 
@@ -14,6 +14,7 @@ Copy `backend/.env.example` to `backend/.env` and set values locally:
 
 - `SUPABASE_DB_URL`, `SUPABASE_DB_USERNAME`, and `SUPABASE_DB_PASSWORD`: PostgreSQL connection.
 - `FOLLOW_UP_EMAIL_ENCRYPTION_KEY`: Base64 encoding of exactly 32 random bytes; preserve it to decrypt existing records.
+- `GEMINI_API_KEY`: optional; configure it as a local or hosting-provider secret. `GEMINI_MODEL` is optional and defaults to `gemini-3.5-flash-lite`.
 - `OUVIDORIA_ADMIN_USER` and `OUVIDORIA_ADMIN_PASSWORD`: staff HTTP Basic credentials.
 - `FRONTEND_ORIGINS`: exact CORS-allowed origins.
 
@@ -65,9 +66,9 @@ The backend derives a distinct HMAC-SHA256 code from the report protocol using a
 Routes use HTTP Basic with `OUVIDORIA_ADMIN_USER` and `OUVIDORIA_ADMIN_PASSWORD`. Spring verifies the configured password with BCrypt. This is not Supabase Auth; the demonstration uses one shared account.
 
 - `GET /api/admin/chamados?status=RECEBIDO&type=...&priority=...` — lists reports with optional filters.
-- `PATCH /api/admin/chamados/{id}` — updates `status`, `type`, `priority`, and `teamResponse`.
+- `PATCH /api/admin/chamados/{id}` — updates `status`, `type`, `priority`, `humanReviewConfirmed`, and `teamResponse`; type and priority are required, and `humanReviewConfirmed` must be `true`.
 
-These routes require authentication and responses omit email. The frontend keeps the Basic credential in `sessionStorage` during the demonstration. Use HTTPS for any hosting, test data only, and strong credentials; this is not a production authentication/authorization design.
+The queue response includes `suggestedType`/`suggestedPriority` and `reviewedType`/`reviewedPriority`. These routes require authentication and responses omit email. The frontend keeps the Basic credential in `sessionStorage` during the demonstration. Use HTTPS for any hosting, test data only, and strong credentials; this is not a production authentication/authorization design.
 
 ## Tests and execution
 
@@ -87,7 +88,6 @@ MockMvc tests cover submission, private persistence, tracking, authentication, f
 3. Define staff authentication/authorization (for example, an approved Supabase Auth integration), secure sessions, and audit trail.
 4. Define encryption-key storage/rotation and retention policy.
 5. Integrate Supabase Storage and validate permissions/limits before photo uploads.
-6. Select and integrate AI for type/priority suggestions while keeping human review.
-7. Deploy frontend and backend over HTTPS, configure provider secrets, and restrict CORS to final origins.
+6. Deploy frontend and backend over HTTPS, configure provider secrets, and restrict CORS to final origins.
 
 Do not claim the full MVP is complete while these brief requirements remain outstanding.

@@ -44,7 +44,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 		"spring.datasource.password=",
 		"spring.jpa.hibernate.ddl-auto=create-drop",
 		"app.admin.username=demo-admin",
-		"app.admin.password=demo-password"
+		"app.admin.password=demo-password",
+		"app.ai.gemini.api-key="
 })
 @AutoConfigureMockMvc
 class OuvidoriaApplicationTests {
@@ -129,6 +130,8 @@ class OuvidoriaApplicationTests {
 		assertTrue(protocol.matches("OUV-[A-Za-z0-9_-]{22}"));
 		assertEquals(22, accessCode.length());
 		Chamado chamado = chamadoRepository.findByProtocolo(protocol).orElseThrow();
+		assertNull(chamado.getTipoSugerido());
+		assertNull(chamado.getPrioridadeSugerida());
 		AcompanhamentoPrivado acompanhamento = acompanhamentoRepository
 				.findById(chamado.getId())
 				.orElseThrow();
@@ -305,6 +308,7 @@ class OuvidoriaApplicationTests {
 								  "status": "EM_ANDAMENTO",
 								  "type": "Equipamento de sala",
 								  "priority": "Alta",
+								  "humanReviewConfirmed": true,
 								  "teamResponse": "A equipe está avaliando o relato."
 								}
 								"""))
@@ -312,9 +316,63 @@ class OuvidoriaApplicationTests {
 				.andExpect(jsonPath("$.status").value("EM_ANDAMENTO"))
 				.andExpect(jsonPath("$.type").value("Equipamento de sala"))
 				.andExpect(jsonPath("$.priority").value("Alta"))
+				.andExpect(jsonPath("$.reviewedType").value("Equipamento de sala"))
+				.andExpect(jsonPath("$.reviewedPriority").value("Alta"))
 				.andExpect(jsonPath("$.teamResponse")
 						.value("A equipe está avaliando o relato."))
 				.andExpect(jsonPath("$.email").doesNotExist());
+	}
+
+	@Test
+	@Transactional
+	void adminMustChooseTypeAndPriorityBeforeSavingReview() throws Exception {
+		Chamado chamado = novoChamado("TEST-ADMIN-REVIEW-001");
+		chamado.setTipoSugerido("Elétrico");
+		chamado.setPrioridadeSugerida("Alta");
+		registrarChamadoService.registrar(chamado, "reclamante@example.com");
+		entityManager.flush();
+
+		mockMvc.perform(patch("/api/admin/chamados/" + chamado.getId())
+						.with(httpBasic("demo-admin", "demo-password"))
+						.contentType(APPLICATION_JSON)
+						.content("""
+								{
+								  "status": "EM_ANDAMENTO"
+								}
+								"""))
+				.andExpect(status().isBadRequest());
+
+		entityManager.refresh(chamado);
+		assertNull(chamado.getTipoRevisado());
+		assertNull(chamado.getPrioridadeRevisada());
+		assertEquals(StatusChamado.RECEBIDO, chamado.getStatus());
+	}
+
+	@Test
+	@Transactional
+	void adminMustConfirmHumanReviewBeforeSavingClassification() throws Exception {
+		Chamado chamado = novoChamado("TEST-ADMIN-CONFIRMATION-001");
+		chamado.setTipoSugerido("Elétrico");
+		chamado.setPrioridadeSugerida("Alta");
+		registrarChamadoService.registrar(chamado, "reclamante@example.com");
+		entityManager.flush();
+
+		mockMvc.perform(patch("/api/admin/chamados/" + chamado.getId())
+						.with(httpBasic("demo-admin", "demo-password"))
+						.contentType(APPLICATION_JSON)
+						.content("""
+								{
+								  "status": "EM_ANDAMENTO",
+								  "type": "Elétrico",
+								  "priority": "Alta"
+								}
+								"""))
+				.andExpect(status().isBadRequest());
+
+		entityManager.refresh(chamado);
+		assertNull(chamado.getTipoRevisado());
+		assertNull(chamado.getPrioridadeRevisada());
+		assertEquals(StatusChamado.RECEBIDO, chamado.getStatus());
 	}
 
 	@Test

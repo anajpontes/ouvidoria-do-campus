@@ -51,3 +51,10 @@ This log records material use of AI in the project. The paired Portuguese docume
 - **What the AI generated:** An HMAC-SHA256-derived code based on the report protocol, returned once with the creation response, plus frontend instructions and tests.
 - **What the team kept:** The email remains required, encrypted, and unavailable to staff. The submitter saves the protocol and individual code from the confirmation screen; no email is sent.
 - **What the team corrected or rejected, and why:** The suggestion to make email optional was rejected by the user. No database schema change or SMTP integration was introduced.
+
+### 29/11/2026 — Gemini classification with human review
+
+- **Main prompt (summary):** Add Gemini suggestions for report type and priority while keeping the email private, requiring staff review, and saving reports if the provider is unavailable.
+- **What the AI generated:** Backend Gemini integration with structured output and validation, separate suggested/reviewed values, queue confirmation, configuration, tests, and documentation.
+- **What the team kept:** Only title, description, and location are sent to Gemini. Staff must explicitly confirm or change the suggestion before saving; the AI does not change report status. A real request with synthetic report data was verified after correcting the configured model.
+- **What the team corrected or rejected, and why:** The email is never included in the provider request. Missing keys, provider failures, and invalid suggestions leave the report available for manual staff classification. No key or other secret was added to the repository.

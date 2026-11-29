@@ -38,12 +38,8 @@ public class GerenciarChamadosService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 
         chamado.setStatus(request.status());
-        if (request.type() != null) {
-            chamado.setTipoRevisado(normalize(request.type()));
-        }
-        if (request.priority() != null) {
-            chamado.setPrioridadeRevisada(normalize(request.priority()));
-        }
+        chamado.setTipoRevisado(normalize(request.type()));
+        chamado.setPrioridadeRevisada(normalize(request.priority()));
         if (request.teamResponse() != null) {
             chamado.setRespostaEquipe(normalize(request.teamResponse()));
         }
@@ -61,6 +57,8 @@ public class GerenciarChamadosService {
                 chamado.getStatus(),
                 chamado.getTipoSugerido(),
                 chamado.getPrioridadeSugerida(),
+                chamado.getTipoRevisado(),
+                chamado.getPrioridadeRevisada(),
                 effectiveType(chamado),
                 effectivePriority(chamado),
                 chamado.getRespostaEquipe(),

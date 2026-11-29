@@ -17,6 +17,7 @@ Para contexto de trabalho entre computadores, consulte [CONTINUIDADE_BACKEND_OUT
 - `PATCH /api/admin/chamados/{id}`: edição de status, tipo/prioridade revisados e resposta da equipe.
 - Páginas frontend de consulta, login demo e fila administrativa.
 - Testes com H2, CORS configurável e workflow GitHub Actions com `mvn verify` e ESLint.
+- Sugestões de tipo e prioridade pelo Gemini, usando somente título, descrição e local; a equipe revisa e confirma antes de salvar. Uma chamada real com dados sintéticos foi validada localmente; os testes automatizados simulam o provedor.
 - Conexão ao Supabase e validação do esquema confirmadas na inicialização. O teste ponta a ponta com dados sintéticos passou para abertura, acompanhamento, fila, filtros e atualização; os três registros identificados como testes foram removidos, e os demais foram preservados.
 - Os novos protocolos têm formato compacto com prefixo `OUV-`; códigos de acesso novos têm 22 caracteres, e códigos longos já emitidos continuam aceitos.
 
@@ -28,9 +29,9 @@ Para contexto de trabalho entre computadores, consulte [CONTINUIDADE_BACKEND_OUT
 - Confirmar no GitHub a execução remota da CI e revisão de PR; o workflow localmente configurado inclui build/testes do backend e lint do frontend.
 - Confirmar com o responsável qualquer mudança de esquema/migration; a aplicação valida o esquema existente e não o altera.
 
-Classificação por IA é uma pendência separada que a equipe quer avaliar, mas não está implementada. Upload de fotos é opcional no briefing e pode ficar fora do MVP. Hospedagem não é necessária para a demonstração local; qualquer publicação deve usar apenas dados fictícios enquanto a autenticação de demonstração estiver ativa.
+Classificação por IA está implementada como sugestão Gemini com revisão humana. Upload de fotos é opcional no briefing e pode ficar fora do MVP. Hospedagem não é necessária para a demonstração local; qualquer publicação deve usar apenas dados fictícios enquanto a autenticação de demonstração estiver ativa.
 
-O código individual é mostrado apenas na abertura e não pode ser recuperado se perdido; a equipe usa uma conta HTTP Basic de demonstração. A funcionalidade principal do MVP sem IA está implementada e validada; a entrega do curso ainda precisa do PR/revisão e da confirmação da CI remota.
+O código individual é mostrado apenas na abertura e não pode ser recuperado se perdido; a equipe usa uma conta HTTP Basic de demonstração. Os fluxos principais, incluindo sugestões Gemini com revisão humana, estão implementados e validados localmente; a entrega do curso ainda precisa do PR/revisão e da confirmação da CI remota. A hospedagem da apresentação ainda exige URLs públicas do frontend/backend, HTTPS, CORS restrito e segredos configurados no provedor.
 
 ## Validação
 

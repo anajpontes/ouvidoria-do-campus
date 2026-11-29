@@ -21,9 +21,10 @@ Campus infrastructure problems can be reported informally and then become diffic
 - Store the required email separately and encrypted with AES-GCM.
 - Track a report using its protocol and a **unique access code** shown once after submission. No email is sent; the submitter must save both values.
 - Sign in to the staff queue with a demonstration account configured on the backend. Staff can filter reports and update status, reviewed type/priority, and a short response. The email is not returned by the staff API.
+- The backend can request Gemini type/priority suggestions using only the title, description, and location. The form discloses this processing; email is never sent to the AI. The queue pre-fills suggestions but requires explicit staff confirmation before saving type and priority; AI never changes status or routing.
 - Status values: `RECEBIDO`, `EM_ANDAMENTO`, and `RESOLVIDO`.
 
-This is an academic demonstration, not a production-ready release. Email-code delivery, Supabase Auth, photo upload, and AI classification are not implemented. Classification and priority are entered/reviewed manually. Email is required and always kept private from staff; no alternative visibility mode is offered. This policy was explicitly accepted as a deviation from requirement 6 of the brief for this demo. The individual access code is not emailed and cannot be recovered if lost. The staff demonstration credentials must not be used to protect real reports.
+This is an academic demonstration, not a production-ready release. Email-code delivery, Supabase Auth, and photo upload are not implemented. AI classification requires a configured Gemini API key; without a key, on provider failure, or on an invalid response, the report is still saved and staff classify it manually. Every AI suggestion requires human review. Email is required and always kept private from staff; no alternative visibility mode is offered. This policy was explicitly accepted as a deviation from requirement 6 of the brief for this demo. The individual access code is not emailed and cannot be recovered if lost. The staff demonstration credentials must not be used to protect real reports.
 
 ## Repository structure
 
@@ -54,6 +55,7 @@ From `backend`, copy `.env.example` to `.env` and set the local values:
 - `FOLLOW_UP_EMAIL_ENCRYPTION_KEY` — Base64 encoding of exactly 32 random bytes; keep it stable to decrypt existing records.
 - `OUVIDORIA_ADMIN_USER` and `OUVIDORIA_ADMIN_PASSWORD` — demonstration staff credentials.
 - `FRONTEND_ORIGINS` — comma-separated exact browser origins; defaults cover the local frontend.
+- `GEMINI_API_KEY` — optional, to enable Gemini suggestions; set it as a hosting-provider secret. `GEMINI_MODEL` is optional and defaults to `gemini-3.5-flash-lite`.
 
 Never commit or share `.env`, passwords, or encryption keys. The committed `.env.example` contains placeholders only.
 

@@ -34,7 +34,7 @@ This log records decisions and the implementation boundaries that matter for the
 - **Alternatives considered:** Wait for an email provider and production authentication before implementing any tracking or staff workflow.
 - **Rationale:** Provide tracking without depending on email delivery, which is not configured. The code is generated from the report protocol using a key derived from the stable encryption key; the submitter must save it. HTTP Basic remains a demonstration control, not production authentication.
 
-## 29/11/2026 — Current non-AI MVP boundaries
+## 29/11/2026 — MVP boundaries before Gemini integration
 
 - **Decision:** The current demo uses manually entered/reviewed type and priority; AI classification is not implemented. The submitter must provide an email, which is always kept private from staff. The individual tracking code is shown once and cannot be recovered if lost.
 - **Alternatives considered:** Integrate an AI provider and individual email verification before the demo, or clearly expose the current limitations.
@@ -45,3 +45,10 @@ This log records decisions and the implementation boundaries that matter for the
 - **Decision:** Keep email required, encrypted, and private from staff. Do not add an identified-versus-less-personal visibility choice to this demo; record this as an accepted deviation from requirement 6 of the project brief.
 - **Alternatives considered:** Implement a visibility choice, which would require changing the agreed email/privacy behavior and defining what information staff can see.
 - **Rationale:** The user confirmed that email must remain required and private. The deviation is explicit for the course demonstration; the brief's visibility-choice requirement is not claimed as implemented.
+
+## Gemini classifier integration
+
+- **Decision:** Send only title, description, and location to Gemini for type and priority suggestions. Never send email. Disclose this processing in the form and keep suggestions separate from reviewed fields; staff may accept or change the prefilled values but must explicitly confirm before saving a review. AI does not change status or close reports.
+- **Types and priorities:** Reuse the queue values (`Equipamento de sala`, `Elétrico`, `Limpeza`, `Acessibilidade`, `Hidráulica`, and `Sem classificação`) and priorities (`Alta`, `Média`, `Baixa`, and `Não definida`). High means immediate safety risk or major disruption; medium means relevant impact; low means a localized issue without immediate risk; “Não definida” means there is not enough information.
+- **Failure or missing key:** Save the report normally without a suggestion and leave classification to staff.
+- **Rationale:** Implement the brief's AI suggestion without automating staff decisions or blocking reports when an external provider is unavailable.

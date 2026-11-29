@@ -53,6 +53,8 @@
       priority: report.priority || "Não definida",
       suggestedType: report.suggestedType || "",
       suggestedPriority: report.suggestedPriority || "",
+      reviewedType: report.reviewedType || "",
+      reviewedPriority: report.reviewedPriority || "",
       response: report.teamResponse || ""
     });
   }
@@ -105,6 +107,7 @@
         status: status,
         type: updates.type,
         priority: updates.priority,
+        humanReviewConfirmed: updates.humanReviewConfirmed,
         teamResponse: updates.response
       })
     });

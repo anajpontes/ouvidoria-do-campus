@@ -51,3 +51,10 @@ Este registro documenta usos relevantes de IA no projeto. O documento correspond
 - **O que a IA gerou:** Código derivado por HMAC-SHA256 a partir do protocolo, retornado uma vez na resposta de criação, além de instruções no frontend e testes.
 - **O que o time aproveitou:** O e-mail continua obrigatório, cifrado e inacessível à equipe. A pessoa guarda o protocolo e o código individual na tela de confirmação; nenhum e-mail é enviado.
 - **O que o time corrigiu ou rejeitou, e por quê:** A sugestão de tornar o e-mail opcional foi rejeitada pelo usuário. Não foi introduzida alteração de esquema do banco nem integração SMTP.
+
+### 29/11/2026 — Classificação Gemini com revisão humana
+
+- **Prompt principal (resumo):** Integrar sugestões Gemini de tipo e prioridade, mantendo o e-mail privado, exigindo revisão da equipe e salvando os relatos mesmo se o provedor falhar.
+- **O que a IA gerou:** Integração Gemini no backend com saída estruturada e validação, separação entre valores sugeridos e revisados, confirmação na fila, configuração, testes e documentação.
+- **O que o time aproveitou:** Somente título, descrição e local são enviados ao Gemini. A equipe precisa confirmar ou alterar a sugestão antes de salvar; a IA não altera o status. Uma chamada real com dados sintéticos foi validada após corrigir o modelo configurado.
+- **O que o time corrigiu ou rejeitou, e por quê:** O e-mail nunca é incluído na chamada ao provedor. Chave ausente, falha do provedor ou sugestão inválida deixam o relato disponível para classificação manual. Nenhuma chave ou outro segredo foi adicionado ao repositório.

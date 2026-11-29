@@ -34,7 +34,7 @@ Este registro reúne decisões e limites de implementação importantes para a d
 - **Alternativas consideradas:** Esperar por um provedor de e-mail e autenticação de produção antes de implementar qualquer fluxo de acompanhamento ou equipe.
 - **Motivo:** Permitir o acompanhamento sem depender do envio de e-mail, que não está configurado. O código é gerado a partir do protocolo usando uma chave derivada da chave de criptografia estável; a pessoa precisa guardá-lo. HTTP Basic continua sendo apenas uma proteção de demonstração, não autenticação de produção.
 
-## 29/11/2026 — Limites atuais do MVP sem IA
+## 29/11/2026 — Limites do MVP antes da integração Gemini
 
 - **Decisão:** A demonstração atual usa tipo e prioridade preenchidos/revisados manualmente; classificação por IA não foi implementada. O reclamante precisa informar e-mail, que fica sempre privado da equipe. O código individual é exibido uma vez e não pode ser recuperado se for perdido.
 - **Alternativas consideradas:** Integrar um provedor de IA e validação individual por e-mail antes da demonstração, ou deixar as limitações atuais explícitas.
@@ -45,3 +45,10 @@ Este registro reúne decisões e limites de implementação importantes para a d
 - **Decisão:** Manter o e-mail obrigatório, cifrado e privado da equipe. Não adicionar à demonstração a escolha entre relato identificado ou com menos dados pessoais; registrar isso como desvio aceito do requisito 6 do briefing.
 - **Alternativas consideradas:** Implementar a escolha de visibilidade, o que exigiria mudar a regra acordada de e-mail/privacidade e definir quais informações a equipe poderia ver.
 - **Motivo:** O usuário confirmou que o e-mail deve continuar obrigatório e privado. O desvio fica explícito para a apresentação do curso; não alegar que a escolha de visibilidade do briefing foi implementada.
+
+## Integração do classificador Gemini
+
+- **Decisão:** Enviar ao Gemini somente título, descrição e local para sugerir tipo e prioridade. Nunca enviar o e-mail. Exibir esse processamento no formulário e manter o resultado separado dos campos revisados; a equipe pode aceitar ou alterar os valores pré-preenchidos, mas precisa confirmar explicitamente antes de salvar a revisão. A IA não altera status nem fecha relatos.
+- **Tipos e prioridades:** Reutilizar os tipos da fila (`Equipamento de sala`, `Elétrico`, `Limpeza`, `Acessibilidade`, `Hidráulica` e `Sem classificação`) e as prioridades (`Alta`, `Média`, `Baixa` e `Não definida`). Alta significa risco imediato ou grande interrupção; média, impacto relevante; baixa, problema localizado sem risco imediato; “Não definida” indica informação insuficiente.
+- **Falha ou ausência de chave:** Salvar o relato normalmente, sem sugestão, e pedir classificação manual à equipe.
+- **Motivo:** Implementar a sugestão de IA prevista no briefing sem automatizar decisões da secretaria nem bloquear relatos por indisponibilidade externa.

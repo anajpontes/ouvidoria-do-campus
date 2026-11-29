@@ -21,9 +21,10 @@ Problemas de infraestrutura do campus podem ser relatados informalmente e depois
 - O e-mail obrigatório fica separado e cifrado com AES-GCM.
 - Acompanhamento pelo protocolo e por um **código de acesso exclusivo**, exibido uma vez após o envio. Nenhum e-mail é enviado; a pessoa precisa guardar os dois dados.
 - Login de demonstração da equipe configurado no backend. A equipe pode filtrar relatos e atualizar status, tipo/prioridade revisados e resposta curta. A API da equipe não retorna o e-mail.
+- O backend pode solicitar ao Gemini sugestões de tipo e prioridade usando somente título, descrição e local. O formulário avisa sobre esse envio; o e-mail nunca é enviado à IA. A fila pré-preenche as sugestões, mas exige confirmação explícita da equipe antes de salvar tipo e prioridade; a IA não altera o status nem decide o encaminhamento.
 - Status: `RECEBIDO`, `EM_ANDAMENTO` e `RESOLVIDO`.
 
-Esta versão é uma demonstração acadêmica, não está pronta para produção. Envio de código por e-mail, Supabase Auth, upload de fotos e classificação por IA não estão implementados. Tipo e prioridade são preenchidos/revisados manualmente. O e-mail é obrigatório e sempre fica privado da equipe; não há outro modo de visibilidade. Essa política foi aceita como desvio explícito do requisito 6 do briefing para esta demonstração. O código individual não é enviado por e-mail e não pode ser recuperado se for perdido. As credenciais de demonstração não devem proteger relatos reais.
+Esta versão é uma demonstração acadêmica, não está pronta para produção. Envio de código por e-mail, Supabase Auth e upload de fotos não estão implementados. A classificação por IA depende de uma chave Gemini configurada; sem chave, em caso de falha ou resposta inválida, o relato continua sendo salvo e a equipe classifica manualmente. Toda sugestão exige revisão humana. O e-mail é obrigatório e sempre fica privado da equipe; não há outro modo de visibilidade. Essa política foi aceita como desvio explícito do requisito 6 do briefing para esta demonstração. O código individual não é enviado por e-mail e não pode ser recuperado se for perdido. As credenciais de demonstração não devem proteger relatos reais.
 
 ## Estrutura do repositório
 
@@ -54,6 +55,7 @@ Na pasta `backend`, copie `.env.example` para `.env` e preencha os valores locai
 - `FOLLOW_UP_EMAIL_ENCRYPTION_KEY` — Base64 de exatamente 32 bytes aleatórios; preserve a chave para descriptografar registros existentes.
 - `OUVIDORIA_ADMIN_USER` e `OUVIDORIA_ADMIN_PASSWORD` — credenciais de demonstração da equipe.
 - `FRONTEND_ORIGINS` — origens exatas do navegador separadas por vírgula; o padrão cobre o frontend local.
+- `GEMINI_API_KEY` — opcional para usar as sugestões do Gemini; configure como segredo no provedor de hospedagem. `GEMINI_MODEL` é opcional e usa `gemini-3.5-flash-lite` por padrão.
 
 Nunca faça commit ou compartilhe `.env`, senhas ou chaves de criptografia. O arquivo `.env.example` versionado contém somente placeholders.
 

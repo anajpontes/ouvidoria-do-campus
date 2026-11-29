@@ -13,6 +13,8 @@ public record AdminChamadoResponse(
         StatusChamado status,
         String suggestedType,
         String suggestedPriority,
+        String reviewedType,
+        String reviewedPriority,
         String type,
         String priority,
         String teamResponse,

@@ -201,16 +201,32 @@
     }).join("");
   }
 
+  function reviewOptionList(values, selected, placeholder) {
+    const placeholderOption = '<option value="" disabled' + (selected ? "" : " selected") + '>' + placeholder + "</option>";
+    return placeholderOption + optionList(values, selected);
+  }
+
   function renderQueueCard(report) {
+    const hasSuggestion = report.suggestedType && report.suggestedPriority;
+    const suggestionNote = hasSuggestion
+      ? "Sugestão da IA: " + escapeHtml(report.suggestedType) + " · " +
+        escapeHtml(report.suggestedPriority) + ". Revise, confirme ou altere antes de salvar."
+      : "A IA não forneceu sugestão. A equipe deve escolher tipo e prioridade manualmente.";
+    const confirmationLabel = hasSuggestion
+      ? "Revisei e confirmo ou ajustei as sugestões de tipo e prioridade."
+      : "Revisei e confirmo o tipo e a prioridade.";
+    const selectedType = report.reviewedType || report.suggestedType;
+    const selectedPriority = report.reviewedPriority || report.suggestedPriority;
     return '<article class="ticket-card">' +
       '<div class="ticket-topline"><span class="ticket-protocol">' + escapeHtml(report.protocol) + '</span><span class="status-badge ' + escapeHtml(statusClass(report.status)) + '">' + escapeHtml(statusLabels[report.status] || report.status) + '</span></div>' +
       '<div class="ticket-title-row"><div><h3>' + escapeHtml(report.title) + '</h3><p class="ticket-location">' + escapeHtml(report.location) + ' · ' + escapeHtml(formatDate(report.createdAt)) + '</p></div></div>' +
       '<p class="ticket-description">' + escapeHtml(report.description) + '</p>' +
-      '<p class="suggestion-note">A classificação por IA ainda não está integrada. Revise tipo e prioridade antes de salvar.</p>' +
+      '<p class="suggestion-note">' + suggestionNote + '</p>' +
       '<form class="ticket-review" data-review-form data-id="' + escapeHtml(report.id) + '">' +
       '<div class="field"><label for="status-' + escapeHtml(report.id) + '">Status</label><select id="status-' + escapeHtml(report.id) + '" name="status">' + optionList(statuses, report.status) + '</select></div>' +
-      '<div class="field"><label for="type-' + escapeHtml(report.id) + '">Tipo revisado</label><select id="type-' + escapeHtml(report.id) + '" name="type">' + optionList(categories, report.type) + '</select></div>' +
-      '<div class="field"><label for="priority-' + escapeHtml(report.id) + '">Prioridade revisada</label><select id="priority-' + escapeHtml(report.id) + '" name="priority">' + optionList(priorities, report.priority) + '</select></div>' +
+      '<div class="field"><label for="type-' + escapeHtml(report.id) + '">Tipo revisado</label><select id="type-' + escapeHtml(report.id) + '" name="type" required>' + reviewOptionList(categories, selectedType, "Escolha o tipo") + '</select></div>' +
+      '<div class="field"><label for="priority-' + escapeHtml(report.id) + '">Prioridade revisada</label><select id="priority-' + escapeHtml(report.id) + '" name="priority" required>' + reviewOptionList(priorities, selectedPriority, "Escolha a prioridade") + '</select></div>' +
+      '<div class="field review-confirmation"><label for="review-confirmed-' + escapeHtml(report.id) + '"><input id="review-confirmed-' + escapeHtml(report.id) + '" type="checkbox" name="humanReviewConfirmed" required> ' + confirmationLabel + '</label></div>' +
       '<div class="field response-field"><label for="response-' + escapeHtml(report.id) + '">Resposta curta</label><textarea id="response-' + escapeHtml(report.id) + '" name="response" rows="2" maxlength="240" placeholder="Ex.: Manutenção agendada para avaliação.">' + escapeHtml(report.response) + '</textarea></div>' +
       '<div class="ticket-actions"><span class="field-hint">Sem dados de e-mail do reclamante.</span><button type="submit">Salvar revisão</button></div>' +
       '<p class="save-feedback" data-save-feedback aria-live="polite" hidden></p>' +
@@ -283,6 +299,7 @@
           status: data.get("status"),
           type: data.get("type"),
           priority: data.get("priority"),
+          humanReviewConfirmed: data.get("humanReviewConfirmed") === "on",
           response: data.get("response")
         });
         reports = await api.getQueue();

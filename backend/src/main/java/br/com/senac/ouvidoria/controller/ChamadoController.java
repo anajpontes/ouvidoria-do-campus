@@ -3,6 +3,7 @@ package br.com.senac.ouvidoria.controller;
 import br.com.senac.ouvidoria.model.Chamado;
 import br.com.senac.ouvidoria.service.ConsultarChamadoService;
 import br.com.senac.ouvidoria.service.FollowUpCodeService;
+import br.com.senac.ouvidoria.service.GeminiClassificationService;
 import br.com.senac.ouvidoria.service.RegistrarChamadoService;
 import jakarta.validation.Valid;
 import java.nio.ByteBuffer;
@@ -22,14 +23,17 @@ public class ChamadoController {
     private final RegistrarChamadoService registrarChamadoService;
     private final ConsultarChamadoService consultarChamadoService;
     private final FollowUpCodeService followUpCodeService;
+    private final GeminiClassificationService geminiClassificationService;
 
     public ChamadoController(
             RegistrarChamadoService registrarChamadoService,
             ConsultarChamadoService consultarChamadoService,
-            FollowUpCodeService followUpCodeService) {
+            FollowUpCodeService followUpCodeService,
+            GeminiClassificationService geminiClassificationService) {
         this.registrarChamadoService = registrarChamadoService;
         this.consultarChamadoService = consultarChamadoService;
         this.followUpCodeService = followUpCodeService;
+        this.geminiClassificationService = geminiClassificationService;
     }
 
     @PostMapping
@@ -40,6 +44,13 @@ public class ChamadoController {
         chamado.setTitulo(request.title().strip());
         chamado.setDescricao(request.description().strip());
         chamado.setLocalizacao(request.location().strip());
+
+        geminiClassificationService.suggest(
+                        chamado.getTitulo(), chamado.getDescricao(), chamado.getLocalizacao())
+                .ifPresent(suggestion -> {
+                    chamado.setTipoSugerido(suggestion.type());
+                    chamado.setPrioridadeSugerida(suggestion.priority());
+                });
 
         Chamado criado = registrarChamadoService.registrar(chamado, request.email().strip());
         ChamadoCriadoResponse response = new ChamadoCriadoResponse(

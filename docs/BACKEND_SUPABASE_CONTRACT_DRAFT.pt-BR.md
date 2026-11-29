@@ -6,7 +6,7 @@
 
 O back-end usa Java 17, Spring Boot, Spring Data JPA e PostgreSQL do Supabase. O relato contém título, descrição e local; o e-mail é obrigatório, cifrado com AES-GCM e armazenado separadamente. A API da equipe não retorna o e-mail.
 
-O briefing prevê autenticação da secretaria e classificação/prioridade assistidas por IA com revisão humana. A IA não está integrada. Os códigos de acompanhamento são exclusivos por relato e aparecem após o envio, então o acompanhamento não depende de entrega de e-mail. O acesso da equipe usa autenticação HTTP Basic configurada por variáveis de ambiente. Não use dados reais ou sensíveis com esse login temporário.
+O briefing prevê autenticação da secretaria e classificação/prioridade assistidas por IA com revisão humana. O backend pode usar Gemini quando `GEMINI_API_KEY` estiver configurada; envia somente título, descrição e local, nunca o e-mail. A fila pré-preenche as sugestões, mantém-nas separadas dos campos revisados e exige tipo, prioridade e `humanReviewConfirmed: true` em cada atualização. Sem chave, em caso de falha ou resposta inválida, o relato é salvo sem sugestão para classificação manual. Os códigos de acompanhamento são exclusivos por relato e aparecem após o envio, então o acompanhamento não depende de entrega de e-mail. O acesso da equipe usa autenticação HTTP Basic configurada por variáveis de ambiente. Não use dados reais ou sensíveis com esse login temporário.
 
 ## Configuração local
 
@@ -14,6 +14,7 @@ Copie `backend/.env.example` para `backend/.env` e preencha localmente:
 
 - `SUPABASE_DB_URL`, `SUPABASE_DB_USERNAME` e `SUPABASE_DB_PASSWORD`: conexão PostgreSQL.
 - `FOLLOW_UP_EMAIL_ENCRYPTION_KEY`: Base64 de exatamente 32 bytes aleatórios; preserve-a para descriptografar os registros existentes.
+- `GEMINI_API_KEY`: opcional; configure como segredo local ou no provedor de hospedagem. `GEMINI_MODEL` é opcional e o padrão é `gemini-3.5-flash-lite`.
 - `OUVIDORIA_ADMIN_USER` e `OUVIDORIA_ADMIN_PASSWORD`: credenciais Basic Auth da equipe.
 - `FRONTEND_ORIGINS`: origens exatas permitidas pelo CORS.
 
@@ -65,9 +66,9 @@ O backend deriva um código HMAC-SHA256 exclusivo a partir do protocolo, usando 
 As rotas usam HTTP Basic com `OUVIDORIA_ADMIN_USER` e `OUVIDORIA_ADMIN_PASSWORD`. O Spring verifica a senha configurada com BCrypt. Não é Supabase Auth; a conta é uma credencial única da demonstração.
 
 - `GET /api/admin/chamados?status=RECEBIDO&type=...&priority=...` — lista relatos, com filtros opcionais.
-- `PATCH /api/admin/chamados/{id}` — atualiza `status`, `type`, `priority` e `teamResponse`.
+- `PATCH /api/admin/chamados/{id}` — atualiza `status`, `type`, `priority`, `humanReviewConfirmed` e `teamResponse`; tipo e prioridade são obrigatórios, e `humanReviewConfirmed` precisa ser `true`.
 
-As rotas exigem autenticação e as respostas não incluem e-mail. O frontend mantém a credencial Basic em `sessionStorage` durante a demonstração. Use HTTPS em qualquer hospedagem, dados fictícios apenas e credenciais fortes; isso não substitui autenticação/autorização de produção.
+As respostas da fila incluem `suggestedType`/`suggestedPriority` e `reviewedType`/`reviewedPriority`. As rotas exigem autenticação e as respostas não incluem e-mail. O frontend mantém a credencial Basic em `sessionStorage` durante a demonstração. Use HTTPS em qualquer hospedagem, dados fictícios apenas e credenciais fortes; isso não substitui autenticação/autorização de produção.
 
 ## Testes e execução
 
@@ -87,7 +88,6 @@ Os testes MockMvc verificam abertura, persistência privada, consulta, autentica
 3. Definir autenticação e autorização de usuários da equipe (por exemplo, integração aprovada com Supabase Auth), sessões seguras e auditoria.
 4. Definir armazenamento/rotação da chave de criptografia e política de retenção.
 5. Integrar Supabase Storage e validar permissões/limites antes do upload de fotos.
-6. Escolher e integrar IA para sugestões de tipo/prioridade, mantendo revisão humana.
-7. Implantar frontend e backend em HTTPS, configurar segredos no provedor e restringir CORS às origens finais.
+6. Implantar frontend e backend em HTTPS, configurar segredos no provedor e restringir CORS às origens finais.
 
 Não declare o MVP integralmente concluído enquanto os requisitos do briefing acima continuarem pendentes.

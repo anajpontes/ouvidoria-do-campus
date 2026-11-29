@@ -947,6 +947,29 @@ button.button-secondary:hover {
   margin: 0;
 }
 
+.ticket-review .review-confirmation {
+  grid-column: 1 / -1;
+}
+
+.review-confirmation label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.review-confirmation input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  min-height: 16px;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--brand);
+  flex: none;
+}
+
 .ticket-review textarea {
   min-height: 70px;
   font-size: 13px;
