@@ -1,0 +1,13 @@
+{
+  "name": "ouvidoria-do-campus-frontend",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "lint": "eslint app.js api.js"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "globals": "^16.5.0"
+  }
+}

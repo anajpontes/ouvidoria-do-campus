@@ -1,94 +1,93 @@
-# Contrato do back-end e Supabase — rascunho
+# Contrato do back-end e Supabase — estado da demonstração
 
-> **Status: rascunho para as próximas etapas.** A conexão do backend com o PostgreSQL do Supabase e `POST /api/chamados` já estão implementados. Acompanhamento por código, rotas da secretaria e políticas operacionais descritas aqui ainda não estão implementados ou definidos.
+> **Status:** as rotas abaixo foram implementadas para a demonstração local. O acompanhamento usa um código exclusivo por relato, mas o login da equipe não é adequado para produção. O esquema do Supabase continua dependendo da confirmação do responsável pelo banco.
 
-## Contexto
+## Contexto e requisitos
 
-O back-end usa Spring Boot com Spring Data JPA e PostgreSQL do Supabase. A rota `POST /api/chamados` abre um relato; acompanhamento e rotas da secretaria ainda não foram implementados. Este rascunho registra o estado atual e as decisões de API que continuam pendentes.
+O back-end usa Java 17, Spring Boot, Spring Data JPA e PostgreSQL do Supabase. O relato contém título, descrição e local; o e-mail é obrigatório, cifrado com AES-GCM e armazenado separadamente. A API da equipe não retorna o e-mail.
 
-## Requisitos já acordados
+O briefing prevê autenticação da secretaria e classificação/prioridade assistidas por IA com revisão humana. A IA não está integrada. Os códigos de acompanhamento são exclusivos por relato e aparecem após o envio, então o acompanhamento não depende de entrega de e-mail. O acesso da equipe usa autenticação HTTP Basic configurada por variáveis de ambiente. Não use dados reais ou sensíveis com esse login temporário.
 
-- O relato tem título, descrição e local no campus; a foto é opcional, mas o upload real será adiado até o Storage estar pronto.
-- O reclamante deve informar um e-mail para receber o código de validação e acompanhar o relato.
-- O e-mail não pode ficar visível nem acessível à secretaria.
-- Para consultar o relato pela tela pública, é necessário validar um código enviado por e-mail.
-- A secretaria precisa fazer login para acessar a fila.
-- A equipe pode filtrar por status, tipo e prioridade, atualizar um relato e adicionar uma resposta curta.
-- Os status são `RECEBIDO`, `EM_ANDAMENTO` e `RESOLVIDO`.
-- A classificação e a prioridade da IA são sugestões e precisam de revisão humana.
+## Configuração local
 
-## Limites de implementação acordados
+Copie `backend/.env.example` para `backend/.env` e preencha localmente:
 
-- Usar PostgreSQL do Supabase via JDBC/JPA para a aplicação; o Hibernate valida o esquema com `ddl-auto=validate`. Os testes de integração usam H2 em memória e não conectam ao banco compartilhado.
-- `POST /api/chamados` recebe JSON com o relato e o e-mail obrigatório, gera um protocolo UUID aleatório e retorna protocolo, status inicial e data de criação. Não envia e-mail nem inclui o endereço na resposta.
-- Armazenar o e-mail obrigatório separado dos dados de `chamados` usados pela secretaria e persistir os dois registros atomicamente. Cifrar o e-mail com AES-GCM usando uma chave de 32 bytes fornecida por `FOLLOW_UP_EMAIL_ENCRYPTION_KEY`; nunca commitar a chave. A política de rotação ainda precisa ser definida para produção.
-- O mapeamento JPA inclui a tabela privada `acompanhamento_privado` (`chamado_id`, `email_cifrado`) e é validado pelo Hibernate contra o banco Supabase configurado.
-- O envio do código, o acompanhamento público e os endpoints da secretaria ainda não foram implementados.
-- Adiar o upload de fotos até que o Supabase Storage e sua política de acesso sejam definidos. Não salvar os arquivos no disco local como substituto temporário.
-- Adiar endpoints da secretaria até integrar o Supabase Auth. Manter os campos de sugestão/revisão, mas adiar a classificação real por IA até que um provedor seja escolhido.
+- `SUPABASE_DB_URL`, `SUPABASE_DB_USERNAME` e `SUPABASE_DB_PASSWORD`: conexão PostgreSQL.
+- `FOLLOW_UP_EMAIL_ENCRYPTION_KEY`: Base64 de exatamente 32 bytes aleatórios; preserve-a para descriptografar os registros existentes.
+- `OUVIDORIA_ADMIN_USER` e `OUVIDORIA_ADMIN_PASSWORD`: credenciais Basic Auth da equipe.
+- `FRONTEND_ORIGINS`: origens exatas permitidas pelo CORS.
 
-## Integração proposta
+Não versione `.env`, credenciais nem a chave de criptografia. A chave estável `FOLLOW_UP_EMAIL_ENCRYPTION_KEY` também é usada para derivar códigos de acesso exclusivos; alterá-la invalida os códigos existentes e impede descriptografar e-mails já armazenados. Hibernate usa `ddl-auto=validate`; não altera o esquema. Os testes usam H2 isolado e não acessam o Supabase.
 
-O Spring Boot conecta ao PostgreSQL do Supabase usando JDBC/JPA. A aplicação carrega as configurações locais de `backend/.env`; os testes usam H2 para não alterar o banco compartilhado.
+## Fronteiras dos dados
 
-As credenciais devem ser fornecidas por variáveis de ambiente ou outro gerenciador de segredos aprovado. Não commitem credenciais nem as colem no código-fonte ou em conversas compartilhadas.
+- `chamados`: dados do relato, status, classificação/prioridade revisadas e resposta da equipe.
+- `acompanhamento_privado`: e-mail cifrado, associado ao chamado. Não deve ser retornado pela API pública ou da equipe.
+- Fotos: upload ainda não implementado; não salvar arquivos em disco como substituto.
+- Alterações de esquema devem ser aprovadas pelo responsável do banco e entregues como migrations revisadas.
 
-Para executar localmente, configure `SUPABASE_DB_PASSWORD` e `FOLLOW_UP_EMAIL_ENCRYPTION_KEY` no `backend/.env`. A chave deve ser Base64 e decodificar para 32 bytes. Para gerar uma chave localmente no PowerShell:
+## API implementada
 
-```powershell
-$bytes = New-Object byte[] 32
-$rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
-$rng.GetBytes($bytes)
-[Convert]::ToBase64String($bytes)
-$rng.Dispose()
-```
-
-Copie o valor gerado localmente para `FOLLOW_UP_EMAIL_ENCRYPTION_KEY` no `.env`. Não o compartilhe. Mantenha a mesma chave para conseguir descriptografar os e-mails já armazenados; não a salve no repositório.
-
-## Separação de dados proposta
-
-O SQL versionado documenta o esquema inicial. Os fluxos de acompanhamento ainda são incompletos:
-
-- `chamados`: conteúdo do relato, local, status, tipo/prioridade revisados e resposta da equipe. Não incluir o e-mail do reclamante nos campos retornados à secretaria.
-- `acompanhamento_privado`: armazenar o e-mail cifrado pela aplicação, separado dos dados usados pela secretaria. A API atual não expõe esse registro. Códigos futuros devem ser armazenados como hash seguro, nunca em texto puro.
-- Foto: o upload está adiado; não salvar arquivos no disco local. Quando o Supabase Storage estiver pronto, guardar no registro do chamado apenas a referência ao objeto e confirmar com o responsável pelo banco as permissões do bucket e os limites de upload.
-- Mudanças futuras em tabelas, campos e restrições devem ser acordadas com o responsável pelo banco e entregues como migrations revisadas.
-
-## Formato da API
-
-A rota local implementada ainda precisa ser revisada com o frontend e com o esquema. As demais rotas abaixo são candidatas, não aprovadas nem implementadas.
-
-### Abertura pública de relato
+### Abertura pública
 
 `POST /api/chamados`
 
-Entradas JSON implementadas: `title`, `description`, `location` e `email` obrigatório. O envio de foto não é suportado. A resposta `201 Created` contém `protocol`, `status` e `createdAt`; nunca inclui o e-mail. O protocolo é um UUID aleatório e não basta para acessar um relato.
+Entrada:
 
-Esta rota não envia código. A futura consulta deve exigir um código enviado ao e-mail armazenado antes de retornar os dados do relato.
+```json
+{
+  "title": "Projetor com defeito",
+  "description": "O projetor não liga.",
+  "location": "Bloco B, sala 12",
+  "email": "pessoa@exemplo.com"
+}
+```
 
-### Consulta pública do relato
+Retorna `201 Created` com `protocol`, `accessCode`, `status` e `createdAt`; não retorna o e-mail. O código aparece somente nessa resposta e deve ser guardado pela pessoa. A gravação do chamado e do e-mail privado ocorre na mesma transação.
 
-O fluxo do frontend tem etapas separadas para solicitar e validar um código. Rotas candidatas:
+### Acompanhamento por relato
 
-- `POST /api/acompanhamento/codigo` com o protocolo para enviar um código ao e-mail armazenado.
-- `POST /api/acompanhamento/consultar` com o protocolo e o código de validação.
+`POST /api/chamados/consulta`
 
-Retornar somente os dados necessários ao autor; nunca retornar o e-mail privado. Os nomes das rotas, a expiração, as tentativas, o reenvio e o provedor de e-mail ainda precisam ser confirmados. Essas rotas estão adiadas.
+Entrada:
 
-### Fila e atualização pela secretaria
+```json
+{
+  "protocol": "protocolo-retornado-na-abertura",
+  "accessCode": "codigo-individual-retornado-na-abertura"
+}
+```
 
-- `GET /api/secretaria/chamados` com filtros opcionais por status, tipo e prioridade.
-- `PATCH /api/secretaria/chamados/{id}` para atualizar tipo/prioridade revisados, status e resposta curta.
+O backend deriva um código HMAC-SHA256 exclusivo a partir do protocolo, usando uma chave derivada da chave de criptografia estável. O código não é salvo no banco nem enviado por e-mail; é retornado somente quando o relato é criado. Se a pessoa perder o código, esta demonstração não oferece recuperação. A resposta contém `protocol`, `status`, `createdAt`, `updatedAt` e `teamResponse`, sem e-mail. Código incorreto ou protocolo inexistente retorna `404`.
 
-As duas rotas devem exigir autenticação da secretaria. O método de autenticação e a criação de usuários/perfis ainda não foram definidos.
+### Fila da equipe — autenticação temporária
 
-## Decisões necessárias para as próximas etapas
+As rotas usam HTTP Basic com `OUVIDORIA_ADMIN_USER` e `OUVIDORIA_ADMIN_PASSWORD`. O Spring verifica a senha configurada com BCrypt. Não é Supabase Auth; a conta é uma credencial única da demonstração.
 
-1. Contrato das tabelas e colunas, incluindo identificadores e valores de status, tipo e prioridade.
-2. Armazenamento de fotos: política do bucket do Supabase Storage e limites de upload.
-3. Provedor de e-mail e ciclo de vida do código de validação (expiração, tentativas e reenvio), além dos controles que impedem o acesso da secretaria aos dados privados de acompanhamento.
-4. Armazenamento, rotação e recuperação da chave de criptografia dos e-mails já armazenados.
-5. Provisionamento e regras de acesso da secretaria usando Supabase Auth.
-6. Representação dos valores de tipo/prioridade sugeridos pela IA e revisados por uma pessoa, e provedor de IA.
+- `GET /api/admin/chamados?status=RECEBIDO&type=...&priority=...` — lista relatos, com filtros opcionais.
+- `PATCH /api/admin/chamados/{id}` — atualiza `status`, `type`, `priority` e `teamResponse`.
 
-Depois de confirmar estes pontos, atualizem o rascunho e implementem uma etapa do back-end por vez. Não criem as rotas ou o esquema propostos como se já estivessem aprovados.
+As rotas exigem autenticação e as respostas não incluem e-mail. O frontend mantém a credencial Basic em `sessionStorage` durante a demonstração. Use HTTPS em qualquer hospedagem, dados fictícios apenas e credenciais fortes; isso não substitui autenticação/autorização de produção.
+
+## Testes e execução
+
+Na pasta `backend`:
+
+```powershell
+.\mvnw.cmd test
+.\mvnw.cmd spring-boot:run
+```
+
+Os testes MockMvc verificam abertura, persistência privada, consulta, autenticação, filtros, atualização e CORS usando H2. A execução normal precisa de conexão/configuração Supabase válida.
+
+## Pendências antes de produção
+
+1. Aprovar o esquema e as migrations com o responsável pelo Supabase.
+2. Decidir se a versão de produção precisa de expiração, limite de tentativas e recuperação/envio por e-mail; o código atual é exibido uma vez e não pode ser recuperado.
+3. Definir autenticação e autorização de usuários da equipe (por exemplo, integração aprovada com Supabase Auth), sessões seguras e auditoria.
+4. Definir armazenamento/rotação da chave de criptografia e política de retenção.
+5. Integrar Supabase Storage e validar permissões/limites antes do upload de fotos.
+6. Escolher e integrar IA para sugestões de tipo/prioridade, mantendo revisão humana.
+7. Implantar frontend e backend em HTTPS, configurar segredos no provedor e restringir CORS às origens finais.
+
+Não declare o MVP integralmente concluído enquanto os requisitos do briefing acima continuarem pendentes.

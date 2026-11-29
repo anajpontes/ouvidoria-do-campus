@@ -2,56 +2,52 @@
 
 **English** · [Português (Brasil)](AI_LOG.pt-BR.md)
 
-Record how the team used artificial intelligence in the project. The use of AI is allowed and encouraged, as long as it is documented: this file is a required deliverable and a script for the “AI in practice” segment of the presentation.
-
-Project documentation must be written in **English** (this file is the main version), with a **Portuguese version** alongside (`AI_LOG.pt-BR.md`). Keep both versions in sync.
-
-Keep this file at the **root** of the repository. Include the tools used and, for every relevant use, the main prompt, what the AI generated, what the team kept and what was corrected or rejected — and why.
-
-Never commit API keys, passwords or other secrets. Those values go in a `.env` file (outside the repository) and in GitHub Secrets.
-
-Copy the template below whenever you need a new entry.
+This log records material use of AI in the project. The paired Portuguese document is kept aligned. No API keys, passwords, or other secrets belong here.
 
 ## Tools
 
 - GitHub Copilot (Copilot SDK in VS Code).
 
-## Entry template
-
-```markdown
-### [date] — [task or section]
-- **Main prompt:**
-- **What the AI generated:**
-- **What the team kept:**
-- **What the team corrected or rejected, and why:**
-```
-
 ## Log
-
-### 24/11/2026 — JWT authentication (example)
-
-- **Main prompt:** "Generate a JWT authentication middleware in Node.js/Express, with expired-token handling and a sample protected route."
-- **What the AI generated:** a middleware and a sample route, with an outdated dependency and no validation of environment variables.
-- **What the team kept:** the middleware structure and the token verification flow.
-- **What the team corrected or rejected, and why:** we updated the library, moved the secret to an environment variable and added tests. The sample route was rewritten to fit our user model.
 
 ### 26/11/2026 — Supabase PostgreSQL configuration
 
-- **Main prompt:** configure the project for the team's approved Supabase database decision.
-- **What the AI generated:** PostgreSQL datasource configuration using environment variables, dependency changes and aligned documentation updates.
-- **What the team kept:** the Supabase PostgreSQL configuration and documentation of the approved decision.
-- **What the team corrected or rejected, and why:** no GitHub repository was linked because it is not owned by the database administrator; credentials were kept out of the repository.
+- **Main prompt (summary):** Configure the project to use the team's Supabase PostgreSQL database.
+- **What the AI generated:** PostgreSQL datasource configuration using environment variables, dependency changes, and documentation updates.
+- **What the team kept:** The Supabase PostgreSQL configuration and the corresponding project documentation.
+- **What the team corrected or rejected, and why:** Credentials were kept out of the repository. No unrelated repository integration was added.
 
-### 27/11/2026 — Public report API and private email storage
+### 27/11/2026 — Report API and private email storage
 
-- **Main prompt:** Continue the backend so it can accept reports locally and later align with the teammate's Supabase database without exposing the complainant's email.
-- **What the AI generated:** A JSON submission endpoint, UUID protocol generation, JPA mapping aligned with the current schema proposal, AES-GCM email encryption using an environment key, and tests/documentation.
-- **What the team kept:** The `POST /api/chamados` route, UUID protocol, required email stored separately with AES-GCM, and a response that omits the email. The application's database is integrated with Supabase PostgreSQL; tests use isolated H2.
-- **What the team corrected or rejected, and why:** The initial SQLite configuration was replaced with Supabase per the team's decision. Email-code delivery, staff endpoints, photo upload, and real AI classification remain deferred because their providers/policies or authentication are not yet approved. Real credentials were not added to the repository.
+- **Main prompt (summary):** Continue the backend so it can accept reports and store the submitter's email without exposing it in staff-facing data.
+- **What the AI generated:** A JSON submission endpoint, UUID protocol generation, JPA mapping, AES-GCM email encryption using an environment key, tests, and documentation.
+- **What the team kept:** `POST /api/chamados`, the UUID protocol, separate encrypted email storage, and a response that omits the email. The application connects to Supabase PostgreSQL; automated tests use isolated H2.
+- **What the team corrected or rejected, and why:** The earlier SQLite configuration was replaced with Supabase PostgreSQL. Real email-code delivery, photo upload, staff access, and product AI classification were not claimed as implemented.
 
 ### 28/11/2026 — Frontend report submission
 
-- **Main prompt:** Connect the existing report form to the real backend endpoint, keep email required, and avoid presenting unsupported photo upload as available.
-- **What the AI generated:** A browser `fetch` submission, success/error feedback, local CORS configuration for explicit development origins, and a local ignored environment file with a generated AES key.
-- **What the team kept:** The form submits the existing API contract and displays its protocol; photo upload and email delivery remain clearly marked as unavailable.
-- **What the team corrected or rejected, and why:** The opaque `null` CORS origin was not allowed because it can grant browser access to sandboxed/file-origin pages. No database password was added; the local environment file retains a clear placeholder.
+- **Main prompt (summary):** Connect the existing report form to the real backend and do not present unsupported photo or email features as functional.
+- **What the AI generated:** Browser `fetch` submission, success/error feedback, explicit local CORS configuration, and related documentation.
+- **What the team kept:** The form submits the API contract and displays the returned protocol; the photo field remains unavailable.
+- **What the team corrected or rejected, and why:** The frontend does not claim that a follow-up email is sent. Credentials and encryption keys remain outside version control.
+
+### 29/11/2026 — Demonstration tracking, staff queue, and frontend integration
+
+- **Main prompt (summary):** Integrate the updated multi-screen frontend with the backend, including demonstration tracking and the staff workflow.
+- **What the AI generated:** Tracking and staff API routes, HTTP Basic demonstration authentication, frontend API calls and screens, tests, and updated technical documentation.
+- **What the team kept:** Protocol lookup with a shared demonstration code, an authenticated staff queue, filters, status/type/priority updates, and short team responses.
+- **What the team corrected or rejected, and why:** The shared code and single Basic Auth account were documented as temporary and unsafe for real reports. No SMTP provider, individual codes, Supabase Auth, photo storage, or product AI provider was invented.
+
+### 29/11/2026 — Documentation status review
+
+- **Main prompt (summary):** Update stale project decision and AI-use documents, and identify what remains for a complete MVP apart from AI classification.
+- **What the AI generated:** Aligned English and Portuguese decision and AI-use logs describing implemented behavior and known limitations.
+- **What the team kept:** Factual records of the current demo, explicit distinction between implementation and production readiness, and a checklist of unmet briefing requirements.
+- **What the team corrected or rejected, and why:** Removed a fictional JWT example and corrected claims that the AI had created a local environment file or encryption key; no secrets or unverified team decisions were recorded.
+
+### 29/11/2026 — Per-report follow-up access codes
+
+- **Main prompt (summary):** Replace the shared follow-up code with a distinct code per report, while keeping email mandatory/private and avoiding dependence on email delivery.
+- **What the AI generated:** An HMAC-SHA256-derived code based on the report protocol, returned once with the creation response, plus frontend instructions and tests.
+- **What the team kept:** The email remains required, encrypted, and unavailable to staff. The submitter saves the protocol and individual code from the confirmation screen; no email is sent.
+- **What the team corrected or rejected, and why:** The suggestion to make email optional was rejected by the user. No database schema change or SMTP integration was introduced.

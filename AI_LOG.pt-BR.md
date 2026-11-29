@@ -2,56 +2,52 @@
 
 [English](AI_LOG.md) · **Português (Brasil)**
 
-Registrem aqui como o time usou inteligência artificial no projeto. O uso de IA é liberado e incentivado, desde que documentado: este arquivo é entregável obrigatório e serve de roteiro para o bloco “IA na prática” da apresentação.
-
-A documentação do projeto deve ser escrita **em inglês** (a versão principal é o [`AI_LOG.md`](AI_LOG.md)), com uma **versão em português** ao lado. Mantenham as duas versões alinhadas.
-
-Mantenham este arquivo na **raiz** do repositório. Incluam as ferramentas utilizadas e, para cada uso relevante, o prompt principal, o que a IA gerou, o que o time aproveitou e o que foi corrigido ou rejeitado — e por quê.
-
-Nunca commitem chaves de API, senhas ou outros segredos. Esses valores vão em `.env` (fora do repositório) e em GitHub Secrets.
-
-Copiem o modelo abaixo sempre que precisarem de uma entrada nova.
+Este registro documenta usos relevantes de IA no projeto. O documento correspondente em inglês é mantido alinhado. Não inclua chaves de API, senhas ou outros segredos.
 
 ## Ferramentas
 
 - GitHub Copilot (Copilot SDK no VS Code).
 
-## Modelo de registro
-
-```markdown
-### [data] — [tarefa ou trecho]
-- **Prompt principal:**
-- **O que a IA gerou:**
-- **O que o time aproveitou:**
-- **O que o time corrigiu ou rejeitou, e por quê:**
-```
-
 ## Registro
-
-### 24/11/2026 — Autenticação JWT (exemplo)
-
-- **Prompt principal:** "Gere um middleware de autenticação JWT em Node.js/Express, com tratamento de token expirado e uma rota protegida de exemplo."
-- **O que a IA gerou:** um middleware e um exemplo de rota, com uma dependência desatualizada e sem validação de variáveis de ambiente.
-- **O que o time aproveitou:** a estrutura do middleware e o fluxo de verificação do token.
-- **O que o time corrigiu ou rejeitou, e por quê:** atualizamos a biblioteca, movemos o segredo para variável de ambiente e incluímos testes. O exemplo de rota foi reescrito para se adequar ao nosso modelo de usuário.
 
 ### 26/11/2026 — Configuração do PostgreSQL no Supabase
 
-- **Prompt principal:** configurar o projeto para a decisão aprovada pela equipe de usar Supabase.
-- **O que a IA gerou:** configuração da conexão PostgreSQL por variáveis de ambiente, alteração das dependências e atualização alinhada da documentação.
-- **O que o time aproveitou:** a configuração para PostgreSQL no Supabase e o registro da decisão aprovada.
-- **O que o time corrigiu ou rejeitou, e por quê:** não conectar o repositório GitHub porque ele não pertence à pessoa responsável pelo banco; manter as credenciais fora do repositório.
+- **Prompt principal (resumo):** Configurar o projeto para usar o banco PostgreSQL da equipe no Supabase.
+- **O que a IA gerou:** Configuração de conexão PostgreSQL por variáveis de ambiente, alterações de dependências e atualizações na documentação.
+- **O que o time aproveitou:** A configuração PostgreSQL para o Supabase e a documentação correspondente.
+- **O que o time corrigiu ou rejeitou, e por quê:** As credenciais ficaram fora do repositório. Nenhuma integração não relacionada foi adicionada.
 
-### 27/11/2026 — API pública de relatos e e-mail privado
+### 27/11/2026 — API de relatos e armazenamento privado do e-mail
 
-- **Prompt principal:** Continuar o back-end para receber relatos localmente e depois alinhá-lo ao Supabase do colega sem expor o e-mail do reclamante.
-- **O que a IA gerou:** Uma rota JSON de abertura, geração de protocolo UUID, mapeamento JPA alinhado à proposta atual de esquema, criptografia AES-GCM do e-mail com chave de ambiente, além de testes e documentação.
-- **O que o time aproveitou:** A rota `POST /api/chamados`, o protocolo UUID, o e-mail obrigatório armazenado separadamente com AES-GCM e uma resposta sem esse dado. O banco da aplicação foi integrado ao PostgreSQL do Supabase; os testes usam H2 isolado.
-- **O que o time corrigiu ou rejeitou, e por quê:** A configuração SQLite inicial foi substituída pelo Supabase conforme decisão da equipe. Envio/validação de código, rotas da secretaria, upload de fotos e classificação real por IA continuam adiados porque provedores/políticas ou autenticação ainda não foram aprovados. Credenciais reais não foram adicionadas ao repositório.
+- **Prompt principal (resumo):** Continuar o backend para receber relatos e armazenar o e-mail do reclamante sem expô-lo nos dados da equipe.
+- **O que a IA gerou:** Rota JSON de abertura, geração de protocolo UUID, mapeamento JPA, criptografia AES-GCM do e-mail com chave de ambiente, testes e documentação.
+- **O que o time aproveitou:** `POST /api/chamados`, o protocolo UUID, o armazenamento separado e cifrado do e-mail e uma resposta que não inclui esse dado. A aplicação conecta ao PostgreSQL do Supabase; os testes automatizados usam H2 isolado.
+- **O que o time corrigiu ou rejeitou, e por quê:** A configuração SQLite anterior foi substituída pelo PostgreSQL do Supabase. Não foi alegado que envio real de código por e-mail, upload de fotos, acesso da equipe ou IA do produto estivessem implementados.
 
-### 28/11/2026 — Envio de relatos pelo frontend
+### 28/11/2026 — Abertura de relatos pelo frontend
 
-- **Prompt principal:** Integrar o formulário existente ao endpoint real do backend, manter o e-mail obrigatório e não apresentar o upload de fotos indisponível como funcional.
-- **O que a IA gerou:** Envio pelo navegador com `fetch`, mensagens de sucesso/erro, configuração de CORS para origens de desenvolvimento explícitas e um arquivo local ignorado pelo Git com uma chave AES gerada.
-- **O que o time aproveitou:** O formulário envia o contrato existente da API e exibe o protocolo; upload de fotos e envio de e-mail continuam claramente identificados como indisponíveis.
-- **O que o time corrigiu ou rejeitou, e por quê:** A origem CORS opaca `null` não foi liberada porque pode conceder acesso no navegador a páginas isoladas ou abertas como arquivo. Nenhuma senha do banco foi adicionada; o arquivo local mantém um placeholder explícito.
+- **Prompt principal (resumo):** Conectar o formulário existente ao backend real e não apresentar fotos ou envio de e-mail indisponíveis como funcionais.
+- **O que a IA gerou:** Envio pelo navegador com `fetch`, mensagens de sucesso/erro, configuração explícita de CORS local e documentação relacionada.
+- **O que o time aproveitou:** O formulário envia o contrato da API e exibe o protocolo retornado; o campo de foto continua indisponível.
+- **O que o time corrigiu ou rejeitou, e por quê:** O frontend não afirma que envia um e-mail de acompanhamento. Credenciais e chaves de criptografia permanecem fora do controle de versão.
+
+### 29/11/2026 — Acompanhamento, fila da equipe e integração do frontend
+
+- **Prompt principal (resumo):** Integrar o frontend atualizado de várias telas ao backend, incluindo o acompanhamento de demonstração e o fluxo da equipe.
+- **O que a IA gerou:** Rotas de acompanhamento e administração, autenticação HTTP Basic de demonstração, chamadas da API e telas do frontend, testes e atualização da documentação técnica.
+- **O que o time aproveitou:** Consulta pelo protocolo com código compartilhado de demonstração, fila da equipe autenticada, filtros, atualização de status/tipo/prioridade e resposta curta.
+- **O que o time corrigiu ou rejeitou, e por quê:** O código compartilhado e a conta Basic única foram documentados como temporários e inseguros para relatos reais. Não foram inventados provedor SMTP, códigos individuais, Supabase Auth, armazenamento de fotos ou provedor de IA para o produto.
+
+### 29/11/2026 — Revisão do estado da documentação
+
+- **Prompt principal (resumo):** Atualizar os registros desatualizados de decisões e uso de IA e identificar o que falta para completar o MVP, exceto a classificação por IA.
+- **O que a IA gerou:** Registros de decisões e uso de IA alinhados em inglês e português, descrevendo o comportamento implementado e as limitações conhecidas.
+- **O que o time aproveitou:** Relatos factuais da demonstração atual, a distinção explícita entre implementação e prontidão para produção e a lista de requisitos do briefing ainda não atendidos.
+- **O que o time corrigiu ou rejeitou, e por quê:** Foi removido um exemplo fictício de JWT e corrigidas afirmações de que a IA teria criado um arquivo local de ambiente ou uma chave de criptografia; nenhum segredo ou decisão não confirmada foi registrado.
+
+### 29/11/2026 — Código individual de acompanhamento
+
+- **Prompt principal (resumo):** Substituir o código compartilhado por um código exclusivo por relato, mantendo o e-mail obrigatório e privado e sem depender do envio de e-mail.
+- **O que a IA gerou:** Código derivado por HMAC-SHA256 a partir do protocolo, retornado uma vez na resposta de criação, além de instruções no frontend e testes.
+- **O que o time aproveitou:** O e-mail continua obrigatório, cifrado e inacessível à equipe. A pessoa guarda o protocolo e o código individual na tela de confirmação; nenhum e-mail é enviado.
+- **O que o time corrigiu ou rejeitou, e por quê:** A sugestão de tornar o e-mail opcional foi rejeitada pelo usuário. Não foi introduzida alteração de esquema do banco nem integração SMTP.

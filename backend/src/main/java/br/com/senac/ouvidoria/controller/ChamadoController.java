@@ -1,6 +1,8 @@
 package br.com.senac.ouvidoria.controller;
 
 import br.com.senac.ouvidoria.model.Chamado;
+import br.com.senac.ouvidoria.service.ConsultarChamadoService;
+import br.com.senac.ouvidoria.service.FollowUpCodeService;
 import br.com.senac.ouvidoria.service.RegistrarChamadoService;
 import jakarta.validation.Valid;
 import java.util.UUID;
@@ -16,9 +18,16 @@ import org.springframework.web.bind.annotation.RestController;
 public class ChamadoController {
 
     private final RegistrarChamadoService registrarChamadoService;
+    private final ConsultarChamadoService consultarChamadoService;
+    private final FollowUpCodeService followUpCodeService;
 
-    public ChamadoController(RegistrarChamadoService registrarChamadoService) {
+    public ChamadoController(
+            RegistrarChamadoService registrarChamadoService,
+            ConsultarChamadoService consultarChamadoService,
+            FollowUpCodeService followUpCodeService) {
         this.registrarChamadoService = registrarChamadoService;
+        this.consultarChamadoService = consultarChamadoService;
+        this.followUpCodeService = followUpCodeService;
     }
 
     @PostMapping
@@ -32,7 +41,24 @@ public class ChamadoController {
 
         Chamado criado = registrarChamadoService.registrar(chamado, request.email().strip());
         ChamadoCriadoResponse response = new ChamadoCriadoResponse(
-                criado.getProtocolo(), criado.getStatus(), criado.getCreatedAt());
+                criado.getProtocolo(),
+                followUpCodeService.generate(criado.getProtocolo()),
+                criado.getStatus(),
+                criado.getCreatedAt());
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @PostMapping("/consulta")
+    public ResponseEntity<AcompanhamentoChamadoResponse> consultar(
+            @Valid @RequestBody ConsultarChamadoRequest request) {
+        return consultarChamadoService.consultar(
+                        request.protocol().strip(), request.accessCode().strip())
+                .map(chamado -> ResponseEntity.ok(new AcompanhamentoChamadoResponse(
+                        chamado.getProtocolo(),
+                        chamado.getStatus(),
+                        chamado.getCreatedAt(),
+                        chamado.getUpdatedAt(),
+                        chamado.getRespostaEquipe())))
+                .orElseGet(() -> ResponseEntity.notFound().build());
     }
 }

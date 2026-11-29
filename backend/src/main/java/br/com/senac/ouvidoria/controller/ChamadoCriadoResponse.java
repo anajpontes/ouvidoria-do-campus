@@ -5,6 +5,7 @@ import java.time.Instant;
 
 public record ChamadoCriadoResponse(
         String protocol,
+        String accessCode,
         StatusChamado status,
         Instant createdAt) {
 }

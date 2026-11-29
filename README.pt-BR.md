@@ -1,104 +1,104 @@
-# [Ouvidoria do Campus]
+# Ouvidoria do Campus
 
 [English](README.md) · **Português (Brasil)**
 
-Preencham este README e mantenham-no atualizado. Ele faz parte da entrega e deve permanecer na **raiz** do repositório, junto com `DECISIONS.md` e `AI_LOG.md` (e as versões em português: `README.pt-BR.md`, `DECISIONS.pt-BR.md` e `AI_LOG.pt-BR.md`).
-
-A documentação do projeto deve ser escrita **em inglês** (a versão principal é o [`README.md`](README.md)), com uma **versão em português** ao lado. Mantenham as duas versões alinhadas.
-
-Criem, dentro do repositório, as **pastas de cada parte do projeto** que forem desenvolver (por exemplo, `/backend`, `/frontend`, `/docs`). A organização é escolha do time — descrevam-na na seção [Estrutura de pastas](#estrutura-de-pastas).
-
-No primeiro dia, adicionem o professor como colaborador do repositório, com o e-mail **adrianoanschau@gmail.com**.
+MVP de relatos de infraestrutura do campus, desenvolvido com Java 17, Spring Boot, frontend estático em HTML/CSS/JavaScript e PostgreSQL no Supabase.
 
 ## Equipe
 
 - **Turma:** TDS — turmas mistas 6570, 6756 e 6863
-- **Tech Lead:** Vinicius Esteves
+- **Tech lead:** Vinicius Esteves
 - **Responsável pela apresentação:** Ana Júlia Pontes
-- **Integrantes:**
-  - Ana Julia — anajpontes
-  - Vinicius Esteves — akiyx45
-  - Thomas — thomasmchaves-ctrl
+- **Integrantes:** Ana Julia Pontes (`anajpontes`), Vinicius Esteves (`akiyx45`) e Thomas (`thomasmchaves-ctrl`)
 
-## Tema / área
+## Problema e solução
 
-Ouvidoria do campus — vida no campus e comunidade
+Problemas de infraestrutura do campus podem ser relatados informalmente e depois ficam difíceis de acompanhar. A aplicação permite que estudantes e funcionários enviem título, descrição, local do campus e um e-mail que permanece privado para a equipe.
 
-## Problema
+## Escopo atual da demonstração
 
-(qual problema vocês estão resolvendo, e para quem)
+- Envio de relato para `POST /api/chamados`; o backend salva no PostgreSQL do Supabase e retorna um protocolo.
+- O e-mail obrigatório fica separado e cifrado com AES-GCM.
+- Acompanhamento pelo protocolo e por um **código de acesso exclusivo**, exibido uma vez após o envio. Nenhum e-mail é enviado; a pessoa precisa guardar os dois dados.
+- Login de demonstração da equipe configurado no backend. A equipe pode filtrar relatos e atualizar status, tipo/prioridade revisados e resposta curta. A API da equipe não retorna o e-mail.
+- Status: `RECEBIDO`, `EM_ANDAMENTO` e `RESOLVIDO`.
 
-## Solução
+Esta versão não está pronta para produção. Envio de código por e-mail, Supabase Auth, upload de fotos e classificação por IA não estão implementados. Tipo e prioridade são preenchidos/revisados manualmente. O e-mail é obrigatório e sempre fica privado da equipe; não há outro modo de visibilidade. O código individual não é enviado por e-mail e não pode ser recuperado se for perdido. As credenciais de demonstração não devem proteger relatos reais.
 
-(o que a aplicação faz e qual é o recorte do MVP)
-
-## Stack
-
-- Back-end: Java 17 e Spring Boot.
-- Front-end: HTML e CSS.
-- Banco de dados: PostgreSQL hospedado no Supabase.
-
-## Estrutura de pastas
-
-Descrevam a organização do repositório. Ajustem o exemplo abaixo à escolha do time.
+## Estrutura do repositório
 
 ```text
 /
-├── README.md
-├── README.pt-BR.md
-├── DECISIONS.md
-├── DECISIONS.pt-BR.md
-├── AI_LOG.md
-├── AI_LOG.pt-BR.md
-├── backend/
-├── frontend/
-└── docs/
+├── README.md e README.pt-BR.md
+├── DECISIONS.md / DECISIONS.pt-BR.md
+├── AI_LOG.md / AI_LOG.pt-BR.md
+├── backend/   API Spring Boot, entidades JPA e testes
+├── frontend/  Telas estáticas em HTML, CSS e JavaScript
+├── docs/      Briefing, contrato da API, guias de continuidade e propostas SQL
+└── .github/   Workflow do GitHub Actions
 ```
 
-## Como rodar
+## Executar localmente
 
 ### Pré-requisitos
 
-- Java 17.
-- Um projeto Supabase com acesso ao PostgreSQL.
-- Dados de conexão disponíveis no painel do Supabase. Não mantenha credenciais no repositório.
+- Java 17 ou superior.
+- Projeto Supabase PostgreSQL com o esquema revisado.
+- Python 3 para servir o frontend estático.
 
 ### Back-end
 
-Copie `backend/.env.example` para `backend/.env` e preencha `SUPABASE_DB_PASSWORD` e
-`FOLLOW_UP_EMAIL_ENCRYPTION_KEY` no arquivo local. A chave de criptografia deve estar
-em Base64 e decodificar para 32 bytes. Mantenha a mesma chave para acessar e-mails já
-cifrados. O `.env` é ignorado pelo Git; não o faça commit nem o compartilhe.
+Na pasta `backend`, copie `.env.example` para `.env` e preencha os valores locais:
+
+- `SUPABASE_DB_PASSWORD`
+- `FOLLOW_UP_EMAIL_ENCRYPTION_KEY` — Base64 de exatamente 32 bytes aleatórios; preserve a chave para descriptografar registros existentes.
+- `OUVIDORIA_ADMIN_USER` e `OUVIDORIA_ADMIN_PASSWORD` — credenciais de demonstração da equipe.
+- `FRONTEND_ORIGINS` — origens exatas do navegador separadas por vírgula; o padrão cobre o frontend local.
+
+Nunca faça commit ou compartilhe `.env`, senhas ou chaves de criptografia. O arquivo `.env.example` versionado contém somente placeholders.
+
+Para gerar uma chave de criptografia no PowerShell:
 
 ```powershell
-cd backend
+$bytes = New-Object byte[] 32
+$rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+$rng.GetBytes($bytes)
+[Convert]::ToBase64String($bytes)
+$rng.Dispose()
+```
+
+Copie o valor gerado somente para o `.env` local. Depois, execute:
+
+```powershell
 .\mvnw.cmd spring-boot:run
 ```
 
-O Spring Boot carrega o `.env` local ao iniciar dentro da pasta `backend`. A URL e o usuário do **Session Pooler** do Supabase já têm valores padrão em `application.properties`; use variáveis de ambiente para substituí-los somente se os dados de conexão forem diferentes.
+Não execute uma proposta SQL antes da confirmação do responsável pelo banco. O Hibernate usa `ddl-auto=validate` e não cria nem altera o esquema.
 
-Antes de iniciar o backend pela primeira vez, confirme com a pessoa responsável pelo banco se o esquema foi aprovado e confira se as tabelas já existem. Se estiver aprovado e estiverem ausentes, execute uma única vez [docs/sql/001_create_ouvidoria_tables.sql](docs/sql/001_create_ouvidoria_tables.sql) pelo SQL Editor do Supabase. O Hibernate está em modo `validate` e não cria nem altera tabelas.
+### Testes
+
+Os testes usam um banco H2 isolado e credenciais exclusivas de teste; não gravam no Supabase:
+
+```powershell
+.\mvnw.cmd test
+```
+
+Além dos testes automatizados, foi validado manualmente o fluxo ponta a ponta no Supabase configurado: abertura, acompanhamento com código individual, fila autenticada, filtros, atualização e consulta do resultado. O teste deixou um relato sintético no banco para inspeção; nenhum e-mail foi enviado e a limpeza ainda não foi realizada.
 
 ### Front-end
 
-Inicie o backend com as credenciais do Supabase e a chave de criptografia necessárias. Depois, sirva o frontend estático a partir da raiz do repositório:
+Na raiz do repositório:
 
 ```powershell
 python -m http.server 5500 --directory frontend
 ```
 
-Abra `http://localhost:5500`. O formulário envia um `POST` JSON para `http://localhost:8080/api/chamados` e exibe o protocolo retornado. Upload de fotos, envio de e-mail e acompanhamento por código ainda não estão disponíveis. O CORS permite `http://localhost:5500`, `http://127.0.0.1:5500` e `http://localhost:3000`; a origem opaca `null` é intencionalmente rejeitada.
+Abra `http://localhost:5500`. O endereço da API fica na meta tag `api-base-url` de cada HTML. Para hospedar o frontend, configure-a com a URL HTTPS do backend e inclua a origem exata do frontend em `FRONTEND_ORIGINS`.
 
-## CI/CD
+## Hospedagem
 
-O workflow atual do GitHub Actions apenas baixa o repositório e imprime uma mensagem em pushes para `main`; ainda não há verificações automáticas de compilação e testes.
+O projeto ainda não está hospedado. É possível publicar a demonstração com um host estático para o frontend, um host que execute Java para o backend e o PostgreSQL do Supabase. Configure todos os segredos no provedor de hospedagem, use HTTPS, defina a URL da API e a origem CORS e use somente dados de teste enquanto a autenticação de demonstração estiver habilitada. Não exponha um serviço de produção usando as credenciais de demonstração.
 
-## Deploy
+## CI
 
-(onde a aplicação está publicada, se houver; ou indique que o deploy automático ainda não foi configurado)
-
-## Links
-
-- **Repositório:**
-- **Deploy (se houver):**
-- **Board / projeto no GitHub (se houver):**
+O GitHub Actions executa build e testes do backend, além do ESLint do frontend, em pull requests e pushes para `main`. Estas alterações locais ainda precisam ser enviadas para que o GitHub Actions reporte uma verificação remota.
