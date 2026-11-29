@@ -44,7 +44,8 @@ Esta é uma demonstração, não uma versão pronta para relatos reais:
 - A conexão com o Supabase e a validação do esquema foram confirmadas ao iniciar o backend; o teste ponta a ponta foi concluído com dados sintéticos e os registros de teste identificados foram removidos.
 - O responsável pelo banco ainda deve confirmar qualquer alteração de esquema/migration. Hibernate valida o esquema, mas não o cria nem altera.
 - O envio exige e-mail, que fica cifrado e sempre oculto da equipe. A tela explica essa política; não há envio de e-mail.
-- O workflow inclui `mvn verify` e ESLint; a execução remota, proteção da `main` e revisão de PR ainda devem ser verificadas no GitHub após envio autorizado.
+- A divergência do requisito 6 do briefing foi aceita para o MVP do curso: não há escolha entre relato identificado e com menos dados pessoais. A decisão está registrada em `DECISIONS.pt-BR.md`.
+- O workflow inclui `mvn verify` e ESLint; a branch já foi enviada, mas a execução remota depende de um PR. Proteção da `main` e revisão também precisam ser verificadas no GitHub.
 
 Não publique com dados reais enquanto a autenticação de demonstração e a ausência de recuperação/limitação de tentativas persistirem. Não exponha credenciais, `.env` nem a chave de criptografia.
 
@@ -73,11 +74,10 @@ Abra `http://localhost:5500`. A API padrão é `http://localhost:8080`; a URL po
 ## Próximos passos reais
 
 1. Executar a suíte de testes e revisar o diff completo antes de qualquer commit.
-2. Resolver a divergência com o briefing: ele prevê escolha de visibilidade, mas a política atual exige e mantém o e-mail privado.
-3. Decidir se o código individual precisa de expiração, limite de tentativas ou recuperação por e-mail antes de uso real.
-4. Abrir um pull request para executar a CI remota e solicitar revisão; verificar também a proteção da `main`.
-5. A classificação por IA é uma pendência separada que a equipe quer avaliar. Upload de fotos é opcional no briefing e pode ficar fora do MVP se isso for registrado.
-6. Deploy não é necessário para demonstrar localmente; se for publicado, exigir HTTPS, URLs finais, CORS restrito e segredos configurados no provedor.
+2. Abrir um pull request para executar a CI remota e solicitar revisão; verificar também a proteção da `main`.
+3. Decidir sobre expiração, limite de tentativas e recuperação por e-mail somente se o sistema for usado com relatos reais.
+4. A classificação por IA é uma pendência separada que a equipe quer avaliar. Upload de fotos é opcional no briefing e pode ficar fora do MVP.
+5. Deploy não é necessário para demonstrar localmente; se for publicado, exigir HTTPS, URLs finais, CORS restrito e segredos configurados no provedor.
 
 ## Prompt para continuar com o Copilot
 

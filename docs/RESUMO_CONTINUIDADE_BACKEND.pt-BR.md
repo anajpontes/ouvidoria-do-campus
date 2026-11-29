@@ -20,17 +20,17 @@ Para contexto de trabalho entre computadores, consulte [CONTINUIDADE_BACKEND_OUT
 - Conexão ao Supabase e validação do esquema confirmadas na inicialização. O teste ponta a ponta com dados sintéticos passou para abertura, acompanhamento, fila, filtros e atualização; os três registros identificados como testes foram removidos, e os demais foram preservados.
 - Os novos protocolos têm formato compacto com prefixo `OUV-`; códigos de acesso novos têm 22 caracteres, e códigos longos já emitidos continuam aceitos.
 
-## O que falta para cumprir o briefing (sem contar a IA)
+## Estado do escopo combinado (sem contar a IA)
 
-- A opção de relato com menos dados pessoais: hoje o e-mail é obrigatório, embora o briefing peça uma opção identificada ou com menos dados à mostra e explicação das consequências.
+- A divergência do requisito 6 do briefing foi aceita explicitamente para o trabalho do curso: o e-mail permanece obrigatório e privado, sem escolha de visibilidade. A decisão está registrada em `DECISIONS.pt-BR.md`.
 - Preparar o acompanhamento para uso real: o código individual não é enviado por e-mail, não pode ser recuperado e ainda não há expiração nem limitação de tentativas.
 - Autenticação/autorização apropriadas para a equipe: HTTP Basic com uma credencial de demonstração não é adequada para dados reais.
-- Confirmar no GitHub a execução remota da CI, proteção da `main` e revisão de PR; o workflow localmente configurado inclui build/testes do backend e lint do frontend.
+- Confirmar no GitHub a execução remota da CI e revisão de PR; o workflow localmente configurado inclui build/testes do backend e lint do frontend.
 - Confirmar com o responsável qualquer mudança de esquema/migration; a aplicação valida o esquema existente e não o altera.
 
-Classificação por IA é uma pendência separada que a equipe quer avaliar, mas não está implementada. Upload de fotos é opcional no briefing e pode ficar fora do MVP se essa decisão for registrada. Hospedagem também não é necessária para uma demonstração local; se houver deploy, usar HTTPS e configuração segura.
+Classificação por IA é uma pendência separada que a equipe quer avaliar, mas não está implementada. Upload de fotos é opcional no briefing e pode ficar fora do MVP. Hospedagem não é necessária para a demonstração local; qualquer publicação deve usar apenas dados fictícios enquanto a autenticação de demonstração estiver ativa.
 
-O código individual é mostrado apenas na abertura e não pode ser recuperado se perdido; a equipe usa uma conta HTTP Basic de demonstração. O MVP não deve ser descrito como 100% concluído até resolver os requisitos obrigatórios acima.
+O código individual é mostrado apenas na abertura e não pode ser recuperado se perdido; a equipe usa uma conta HTTP Basic de demonstração. A funcionalidade principal do MVP sem IA está implementada e validada; a entrega do curso ainda precisa do PR/revisão e da confirmação da CI remota.
 
 ## Validação
 

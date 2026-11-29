@@ -23,7 +23,7 @@ Campus infrastructure problems can be reported informally and then become diffic
 - Sign in to the staff queue with a demonstration account configured on the backend. Staff can filter reports and update status, reviewed type/priority, and a short response. The email is not returned by the staff API.
 - Status values: `RECEBIDO`, `EM_ANDAMENTO`, and `RESOLVIDO`.
 
-This is not a production-ready release. Email-code delivery, Supabase Auth, photo upload, and AI classification are not implemented. Classification and priority are entered/reviewed manually. Email is required and always kept private from staff; no alternative visibility mode is offered. The individual access code is not emailed and cannot be recovered if lost. The staff demonstration credentials must not be used to protect real reports.
+This is an academic demonstration, not a production-ready release. Email-code delivery, Supabase Auth, photo upload, and AI classification are not implemented. Classification and priority are entered/reviewed manually. Email is required and always kept private from staff; no alternative visibility mode is offered. This policy was explicitly accepted as a deviation from requirement 6 of the brief for this demo. The individual access code is not emailed and cannot be recovered if lost. The staff demonstration credentials must not be used to protect real reports.
 
 ## Repository structure
 

@@ -23,7 +23,7 @@ Problemas de infraestrutura do campus podem ser relatados informalmente e depois
 - Login de demonstração da equipe configurado no backend. A equipe pode filtrar relatos e atualizar status, tipo/prioridade revisados e resposta curta. A API da equipe não retorna o e-mail.
 - Status: `RECEBIDO`, `EM_ANDAMENTO` e `RESOLVIDO`.
 
-Esta versão não está pronta para produção. Envio de código por e-mail, Supabase Auth, upload de fotos e classificação por IA não estão implementados. Tipo e prioridade são preenchidos/revisados manualmente. O e-mail é obrigatório e sempre fica privado da equipe; não há outro modo de visibilidade. O código individual não é enviado por e-mail e não pode ser recuperado se for perdido. As credenciais de demonstração não devem proteger relatos reais.
+Esta versão é uma demonstração acadêmica, não está pronta para produção. Envio de código por e-mail, Supabase Auth, upload de fotos e classificação por IA não estão implementados. Tipo e prioridade são preenchidos/revisados manualmente. O e-mail é obrigatório e sempre fica privado da equipe; não há outro modo de visibilidade. Essa política foi aceita como desvio explícito do requisito 6 do briefing para esta demonstração. O código individual não é enviado por e-mail e não pode ser recuperado se for perdido. As credenciais de demonstração não devem proteger relatos reais.
 
 ## Estrutura do repositório
 

@@ -39,3 +39,9 @@ Este registro reúne decisões e limites de implementação importantes para a d
 - **Decisão:** A demonstração atual usa tipo e prioridade preenchidos/revisados manualmente; classificação por IA não foi implementada. O reclamante precisa informar e-mail, que fica sempre privado da equipe. O código individual é exibido uma vez e não pode ser recuperado se for perdido.
 - **Alternativas consideradas:** Integrar um provedor de IA e validação individual por e-mail antes da demonstração, ou deixar as limitações atuais explícitas.
 - **Motivo:** Não dar a entender que IA, envio de e-mail ou autenticação pronta para produção já existem. A equipe ainda pode avaliar se é viável implementar um classificador por IA.
+
+## 29/11/2026 — Desvio de privacidade aceito para o MVP do curso
+
+- **Decisão:** Manter o e-mail obrigatório, cifrado e privado da equipe. Não adicionar à demonstração a escolha entre relato identificado ou com menos dados pessoais; registrar isso como desvio aceito do requisito 6 do briefing.
+- **Alternativas consideradas:** Implementar a escolha de visibilidade, o que exigiria mudar a regra acordada de e-mail/privacidade e definir quais informações a equipe poderia ver.
+- **Motivo:** O usuário confirmou que o e-mail deve continuar obrigatório e privado. O desvio fica explícito para a apresentação do curso; não alegar que a escolha de visibilidade do briefing foi implementada.

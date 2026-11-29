@@ -39,3 +39,9 @@ This log records decisions and the implementation boundaries that matter for the
 - **Decision:** The current demo uses manually entered/reviewed type and priority; AI classification is not implemented. The submitter must provide an email, which is always kept private from staff. The individual tracking code is shown once and cannot be recovered if lost.
 - **Alternatives considered:** Integrate an AI provider and individual email verification before the demo, or clearly expose the current limitations.
 - **Rationale:** Do not imply that AI, email delivery, or production-ready authentication exists. The team may still evaluate whether an AI classifier is feasible.
+
+## 29/11/2026 — Accepted privacy-scope deviation for the coursework MVP
+
+- **Decision:** Keep email required, encrypted, and private from staff. Do not add an identified-versus-less-personal visibility choice to this demo; record this as an accepted deviation from requirement 6 of the project brief.
+- **Alternatives considered:** Implement a visibility choice, which would require changing the agreed email/privacy behavior and defining what information staff can see.
+- **Rationale:** The user confirmed that email must remain required and private. The deviation is explicit for the course demonstration; the brief's visibility-choice requirement is not claimed as implemented.
