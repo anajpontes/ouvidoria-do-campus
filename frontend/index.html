@@ -3,19 +3,27 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f5f7f4">
+  <meta name="theme-color" content="#f3f7fa">
+  <meta name="api-base-url" content="http://localhost:8080">
   <meta name="description" content="Relate problemas de infraestrutura do campus à Ouvidoria do Campus.">
   <title>Ouvidoria do Campus | Novo relato</title>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=2">
 </head>
 <body>
   <header class="site-header">
     <a class="brand" href="#inicio" aria-label="Ouvidoria do Campus, início">
-      <span class="brand-mark" aria-hidden="true">O</span>
-      <span>Ouvidoria <strong>do Campus</strong></span>
+      <span class="brand-senac"><img src="assets/senac-logo-orange-blue.png" alt="Senac"></span>
+      <span class="brand-separator" aria-hidden="true"></span>
+      <span class="brand-name">Ouvidoria <strong>do Campus</strong></span>
     </a>
-    <span class="header-label">Infraestrutura e espaços</span>
+    <nav class="header-nav" aria-label="Navegação principal">
+      <a class="nav-link active" href="index.html" aria-current="page">Novo relato</a>
+      <a class="nav-link" href="consulta.html">Acompanhar</a>
+      <a class="nav-link" href="equipe-login.html">Equipe · demo</a>
+    </nav>
   </header>
+
+  <div class="demo-banner" role="note">Demonstração: os relatos são enviados ao backend configurado. Não informe dados sensíveis.</div>
 
   <main id="inicio">
     <section class="intro" aria-labelledby="page-title">
@@ -37,7 +45,7 @@
         <span class="required-note"><span aria-hidden="true">*</span> Obrigatório</span>
       </div>
 
-      <form>
+      <form id="report-form">
         <div class="field">
           <label for="title">Título do relato <span aria-hidden="true">*</span></label>
           <input id="title" name="title" type="text" placeholder="Ex.: Projetor da sala não liga" required>
@@ -56,24 +64,25 @@
 
         <div class="field">
           <label for="photo">Foto <span class="optional">(opcional)</span></label>
-          <input class="file-input" id="photo" name="photo" type="file" accept="image/*">
-          <span class="field-hint">Se possível, anexe uma imagem que ajude a mostrar o problema.</span>
+          <input class="file-input" id="photo" name="photo" type="file" accept="image/*" disabled>
+          <span class="field-hint">O envio de imagens ainda não está disponível.</span>
         </div>
 
         <fieldset class="follow-up">
-          <legend>Quer acompanhar este relato?</legend>
-          <p>Informe seu e-mail para receber um protocolo e atualizações. O e-mail será usado somente para acompanhamento, ficará oculto para a secretaria e não será exibido à equipe que analisa os relatos.</p>
-          <label for="email">E-mail <span class="optional">(opcional)</span></label>
-          <input id="email" name="email" type="email" autocomplete="email" placeholder="voce@exemplo.com">
-          <span class="field-hint">Para consultar o relato nesta tela, será necessário confirmar um código enviado para este e-mail.</span>
+          <legend>Contato para acompanhamento</legend>
+          <p>O e-mail é obrigatório, será armazenado cifrado e não ficará visível à equipe. O acompanhamento é feito com o protocolo e um código individual mostrado após o envio; nenhum e-mail é enviado.</p>
+          <label for="email">E-mail <span aria-hidden="true">*</span></label>
+          <input id="email" name="email" type="email" autocomplete="email" placeholder="voce@exemplo.com" required>
+          <span class="field-hint">Guarde o protocolo e o código exibidos após o envio. O código não pode ser recuperado se for perdido.</span>
         </fieldset>
 
+        <p class="availability-note">O relato é salvo no backend configurado. Para sugerir tipo e prioridade, somente o título, a descrição e o local são enviados ao Google Gemini; o e-mail nunca é enviado à IA. A equipe revisa toda sugestão. Se a IA estiver indisponível, o relato será salvo e a equipe fará a classificação manual. Imagens e envio de e-mail ainda não estão disponíveis.</p>
         <div class="form-footer">
           <p><span aria-hidden="true">*</span> Campos obrigatórios</p>
-          <button type="button" disabled aria-describedby="availability-note">Enviar relato</button>
+          <button type="submit">Enviar relato</button>
         </div>
-        <p class="availability-note" id="availability-note">O envio será habilitado quando a conexão segura com o sistema estiver pronta.</p>
       </form>
+      <div class="feedback" id="report-result" aria-live="polite" hidden></div>
     </section>
   </main>
 
@@ -81,5 +90,7 @@
     <span>Ouvidoria do Campus</span>
     <span>Um campus melhor começa com a escuta.</span>
   </footer>
+  <script src="api.js" defer></script>
+  <script src="app.js?v=2" defer></script>
 </body>
 </html>

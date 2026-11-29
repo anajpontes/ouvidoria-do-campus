@@ -2,73 +2,53 @@
 
 **English** · [Português (Brasil)](DECISIONS.pt-BR.md)
 
-Record the team's important decisions here. Each entry should be short and state what was decided, the alternatives considered and the reason for the choice.
+This log records decisions and the implementation boundaries that matter for the project demo. The paired Portuguese document is kept aligned.
 
-Project documentation must be written in **English** (this file is the main version), with a **Portuguese version** alongside (`DECISIONS.pt-BR.md`). Keep both versions in sync.
+## 26/11/2026 — Back-end and database stack
 
-Keep this file at the **root** of the repository. Add a new entry for every relevant decision (stack, architecture, MVP scope, what was left out, paths you tried and abandoned, etc.). This file is a script for the decisions segment of the presentation.
+- **Decision:** Use Java 17 with Spring Boot for the API, a static HTML/CSS/JavaScript frontend, and Supabase-hosted PostgreSQL. Hibernate validates the database schema and does not create or alter it.
+- **Alternatives considered:** Keep the earlier SQLite setup.
+- **Rationale:** The team selected Supabase PostgreSQL and needed the application backend to use the database already integrated by the team.
 
-Copy the template below whenever you need a new entry.
+## 26/11/2026 — Private follow-up information (initial decision)
 
-## Template
+- **Decision:** The initial plan was to make email optional and use it to deliver an individual follow-up code. This plan was superseded on 27/11 when email became required, and email delivery was not implemented.
+- **Alternatives considered:** No email follow-up, or email-based code verification.
+- **Rationale:** Keep contact details separate from the staff-facing report data while the follow-up approach was being defined.
 
-```markdown
-## [date] — [decision title]
-- **Decision:**
-- **Alternatives considered:**
-- **Rationale:**
-```
+## 27/11/2026 — Required email on report submission
 
-## 23/11/2026 — Back-end stack choice (example)
+- **Decision:** Require an email to submit a report and store it separately from the staff-facing report, encrypted with AES-GCM. The API does not return the email.
+- **Alternatives considered:** Keep email optional or store it with the report fields visible to staff.
+- **Rationale:** Protect the contact detail while enabling a future follow-up mechanism.
 
-- **Decision:** use Java with Spring on the back-end.
-- **Alternatives considered:** Java with Spring Boot; Python with FastAPI.
-- **Rationale:** the team is already more familiar with JavaScript, and a one-week deadline favors a stack everyone can contribute to from day one.
+## 28/11/2026 — Real report submission in the frontend
 
-## 24/11/26 — MVP scope
+- **Decision:** Connect the report form to `POST /api/chamados` and show the protocol returned by the backend. Keep photo upload disabled because storage is not integrated.
+- **Alternatives considered:** Leave submission disabled, accept a photo that cannot be stored, or represent email delivery as available.
+- **Rationale:** Make report creation real without claiming unsupported features.
 
-- **Decision:** create a system where users can open tickets with text, a photo, and the campus location.
-- **Alternatives considered:** disallow audio, files (except PNG and MP4), and links.
-- **Rationale:** this scope meets the briefing's minimum requirements and can be developed within the available time. The team chose text, photos, and campus location as the most effective way to report a problem.
+## 29/11/2026 — Demonstration tracking and staff queue
 
-## 26/11/2026 — Private email-based tracking (initial decision)
+- **Decision:** Add protocol lookup with a per-report access code displayed once after submission, and protect the staff queue with environment-configured HTTP Basic credentials. Keep the required email encrypted and hidden from staff. The queue supports filtering and updating status, type, priority, and a short team response.
+- **Alternatives considered:** Wait for an email provider and production authentication before implementing any tracking or staff workflow.
+- **Rationale:** Provide tracking without depending on email delivery, which is not configured. The code is generated from the report protocol using a key derived from the stable encryption key; the submitter must save it. HTTP Basic remains a demonstration control, not production authentication.
 
-- **Decision:** Initially, a complainant could optionally provide an email address to receive a reference code and track the complaint. Lookup would require confirming a code sent to that address. The email would be used only for tracking and would not be visible or accessible to the campus secretary. The requirement changed on 27/11/2026; see the decision below.
-- **Alternatives considered:** Do not offer email-based tracking, or allow lookup without verifying a code sent to the provided address.
-- **Rationale:** This allows complainants to track a report without requiring them to identify themselves to the secretary. People who do not provide an email can submit a report without sharing that personal data.
+## 29/11/2026 — MVP boundaries before Gemini integration
 
-## 26/11/2026 — Initial frontend delivery
+- **Decision:** The current demo uses manually entered/reviewed type and priority; AI classification is not implemented. The submitter must provide an email, which is always kept private from staff. The individual tracking code is shown once and cannot be recovered if lost.
+- **Alternatives considered:** Integrate an AI provider and individual email verification before the demo, or clearly expose the current limitations.
+- **Rationale:** Do not imply that AI, email delivery, or production-ready authentication exists. The team may still evaluate whether an AI classifier is feasible.
 
-- **Decision:** First build the responsive report-submission screen with HTML and CSS. Keep submission disabled until a real API exists; implement the secretary login and code-based lookup/verification in later steps.
-- **Alternatives considered:** Build every screen and simulate integration before the back-end endpoints are available.
-- **Rationale:** Avoid inventing APIs or presenting a simulated submission as functional, and keep development in small steps.
+## 29/11/2026 — Accepted privacy-scope deviation for the coursework MVP
 
-## 26/11/2026 — Supabase database
+- **Decision:** Keep email required, encrypted, and private from staff. Do not add an identified-versus-less-personal visibility choice to this demo; record this as an accepted deviation from requirement 6 of the project brief.
+- **Alternatives considered:** Implement a visibility choice, which would require changing the agreed email/privacy behavior and defining what information staff can see.
+- **Rationale:** The user confirmed that email must remain required and private. The deviation is explicit for the course demonstration; the brief's visibility-choice requirement is not claimed as implemented.
 
-- **Decision:** Use Supabase-hosted PostgreSQL instead of the previously configured SQLite. The Spring Boot backend connects through JPA/JDBC and validates the schema with `ddl-auto=validate`.
-- **Alternatives considered:** Keep using the existing SQLite configuration.
-- **Rationale:** The team chose Supabase and assigned database ownership to a teammate. Agreeing on the schema and connection method first avoids implementing against an assumed contract.
+## Gemini classifier integration
 
-## 26/11/2026 — Initial JPA report model
-
-- **Decision:** Prepare the `Chamado` JPA entity against the proposed report fields, keeping the email out of the staff-facing report model. SQLite was initially considered for local mapping tests and was later replaced by the Supabase PostgreSQL integration.
-- **Alternatives considered:** Wait for the database schema before writing any domain model, or switch the connection configuration before the Supabase contract is ready.
-- **Rationale:** The core report fields and statuses are already known, so their mapping can be reviewed and tested locally without claiming that the proposed Supabase schema or API is final.
-
-## 27/11/2026 — Initial backend persistence scope
-
-- **Decision:** The initial proposal was to use SQLite/JPA until the Supabase schema was confirmed; that configuration was replaced by Supabase PostgreSQL. The complainant's email is required and is stored in a separate private follow-up entity, not in `Chamado`. Keep photo upload deferred until Supabase Storage is ready. Defer email-code delivery and tracking endpoints until an email provider and code lifecycle are agreed; defer secretary queue endpoints until Supabase Auth is integrated. Keep AI suggestion/review fields, but do not claim real AI classification until a provider is selected.
-- **Alternatives considered:** Wait for the database before all backend work, store email with staff-facing report data, save photos to local disk temporarily, or expose routes before their required email/authentication services exist.
-- **Rationale:** This allows safe local backend work without coupling to an unapproved schema or falsely claiming that tracking, photos, AI, or staff login are complete.
-
-## 27/11/2026 — Required email for report submission
-
-- **Decision:** Change the initial decision: email is required when submitting a report and is stored separately from staff-facing data, encrypted with AES-GCM.
-- **Alternatives considered:** Keep email optional or store it with the report data.
-- **Rationale:** Align the API with the team's updated requirement while protecting private data.
-
-## 27/11/2026 — Public report submission and private email encryption
-
-- **Decision:** Implement `POST /api/chamados` with JSON fields `title`, `description`, `location`, and required `email`. Return a random UUID protocol, initial status, and creation time, but never the email. Store the email separately using AES-GCM with a 32-byte Base64 key supplied through `FOLLOW_UP_EMAIL_ENCRYPTION_KEY`, using Supabase PostgreSQL as the database.
-- **Alternatives considered:** Keep only the persistence service without an HTTP route, store the email in plaintext, or expose a staff-facing route before authentication is available.
-- **Rationale:** Provide a real, testable report-submission API while protecting the private email and validating against the existing schema. Code delivery/lookup, staff routes, photos, and real AI remain separate pending work.
+- **Decision:** Send only title, description, and location to Gemini for type and priority suggestions. Never send email. Disclose this processing in the form and keep suggestions separate from reviewed fields; staff may accept or change the prefilled values but must explicitly confirm before saving a review. AI does not change status or close reports.
+- **Types and priorities:** Reuse the queue values (`Equipamento de sala`, `Elétrico`, `Limpeza`, `Acessibilidade`, `Hidráulica`, and `Sem classificação`) and priorities (`Alta`, `Média`, `Baixa`, and `Não definida`). High means immediate safety risk or major disruption; medium means relevant impact; low means a localized issue without immediate risk; “Não definida” means there is not enough information.
+- **Failure or missing key:** Save the report normally without a suggestion and leave classification to staff.
+- **Rationale:** Implement the brief's AI suggestion without automating staff decisions or blocking reports when an external provider is unavailable.

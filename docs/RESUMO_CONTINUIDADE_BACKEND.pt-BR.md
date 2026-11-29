@@ -1,45 +1,38 @@
-# Retomada do back-end — Ouvidoria do Campus
+# Retomada do backend — estado atual
 
-Este resumo registra o estado atual do back-end e os próximos passos.
+Para contexto de trabalho entre computadores, consulte [CONTINUIDADE_BACKEND_OUTRO_PC.pt-BR.md](CONTINUIDADE_BACKEND_OUTRO_PC.pt-BR.md). Este documento complementa o contrato técnico, não substitui o briefing do projeto.
 
-## Estado no Git
+## Git
 
-- **Branch de trabalho:** `feat/backend-api-supabase`.
-- O conteúdo de `feat/backend-supabase-integration` foi integrado nesta branch, mantendo PostgreSQL do Supabase em vez da configuração SQLite trazida pela origem. A branch `feat/supabase-env-config` foi preservada no commit-base.
-- Não envie alterações ao GitHub sem uma solicitação explícita; o repositório remoto não pertence à pessoa responsável pelo banco.
+- Branch local: `feat/mvp-final-demo`.
+- Base: `origin/feat/conexao-abertura-chamado` (`2a499c1`).
+- A branch `feat/mvp-final-demo` foi enviada ao remoto; `main` não foi alterada.
+- Antes de trocar de computador, confira o estado local: alterações não commitadas não são transferidas pelo `git fetch`.
 
-## Implementado
+## Implementado nesta cópia
 
-- Aplicação Spring Boot com Java 17, Spring Data JPA e conexão JDBC ao PostgreSQL do Supabase.
-- `.env` local carregado pelo Spring Boot e ignorado pelo Git; a senha do banco e a chave AES não devem ser commitadas.
-- Entidades JPA para `chamados` e `acompanhamento_privado`; Hibernate usa `ddl-auto=validate`.
-- `POST /api/chamados` aceita JSON (`title`, `description`, `location`, `email`), exige e-mail, gera protocolo UUID e retorna `protocol`, `status` e `createdAt`, sem incluir o e-mail na resposta.
-- O e-mail obrigatório fica separado dos dados do chamado e é cifrado com AES-GCM. `FOLLOW_UP_EMAIL_ENCRYPTION_KEY` deve ser Base64 e decodificar para 32 bytes; preserve a mesma chave para ler dados existentes.
-- Os testes usam H2 em memória para não escrever no Supabase compartilhado.
-- README, contrato, decisões e registro de uso de IA descrevem a integração atual.
+- `POST /api/chamados`: valida dados, grava relato e e-mail cifrado separadamente e retorna protocolo/status/data, sem o endereço privado.
+- `POST /api/chamados/consulta`: acompanhamento por protocolo e código individual derivado de chave estável; código retornado uma vez na criação, sem envio de e-mail.
+- `GET /api/admin/chamados`: fila protegida por HTTP Basic e filtros por status, tipo e prioridade.
+- `PATCH /api/admin/chamados/{id}`: edição de status, tipo/prioridade revisados e resposta da equipe.
+- Páginas frontend de consulta, login demo e fila administrativa.
+- Testes com H2, CORS configurável e workflow GitHub Actions com `mvn verify` e ESLint.
+- Sugestões de tipo e prioridade pelo Gemini, usando somente título, descrição e local; a equipe revisa e confirma antes de salvar. Uma chamada real com dados sintéticos foi validada localmente; os testes automatizados simulam o provedor.
+- Conexão ao Supabase e validação do esquema confirmadas na inicialização. O teste ponta a ponta com dados sintéticos passou para abertura, acompanhamento, fila, filtros e atualização; os três registros identificados como testes foram removidos, e os demais foram preservados.
+- Os novos protocolos têm formato compacto com prefixo `OUV-`; códigos de acesso novos têm 22 caracteres, e códigos longos já emitidos continuam aceitos.
 
-## Executar localmente
+## Estado do escopo combinado (sem contar a IA)
 
-Na pasta `backend`, copie `.env.example` para `.env` e preencha `SUPABASE_DB_PASSWORD` e `FOLLOW_UP_EMAIL_ENCRYPTION_KEY`. A chave AES deve ser Base64 de 32 bytes. Não compartilhe nem versione o arquivo.
+- A divergência do requisito 6 do briefing foi aceita explicitamente para o trabalho do curso: o e-mail permanece obrigatório e privado, sem escolha de visibilidade. A decisão está registrada em `DECISIONS.pt-BR.md`.
+- Preparar o acompanhamento para uso real: o código individual não é enviado por e-mail, não pode ser recuperado e ainda não há expiração nem limitação de tentativas.
+- Autenticação/autorização apropriadas para a equipe: HTTP Basic com uma credencial de demonstração não é adequada para dados reais.
+- Confirmar no GitHub a execução remota da CI e revisão de PR; o workflow localmente configurado inclui build/testes do backend e lint do frontend.
+- Confirmar com o responsável qualquer mudança de esquema/migration; a aplicação valida o esquema existente e não o altera.
 
-```powershell
-.\mvnw.cmd spring-boot:run
-```
+Classificação por IA está implementada como sugestão Gemini com revisão humana. Upload de fotos é opcional no briefing e pode ficar fora do MVP. Hospedagem não é necessária para a demonstração local; qualquer publicação deve usar apenas dados fictícios enquanto a autenticação de demonstração estiver ativa.
 
-Para executar os testes, também na pasta `backend`:
+O código individual é mostrado apenas na abertura e não pode ser recuperado se perdido; a equipe usa uma conta HTTP Basic de demonstração. Os fluxos principais, incluindo sugestões Gemini com revisão humana, estão implementados e validados localmente; a entrega do curso ainda precisa do PR/revisão e da confirmação da CI remota. A hospedagem da apresentação ainda exige URLs públicas do frontend/backend, HTTPS, CORS restrito e segredos configurados no provedor.
 
-```powershell
-.\mvnw.cmd test
-```
+## Validação
 
-Os testes utilizam banco H2 isolado e não requerem a senha do Supabase.
-
-## Ainda não implementado / pendente de decisão
-
-- Envio e validação de código por e-mail, consulta pública de acompanhamento e regras de expiração/tentativas/reenvio.
-- Rotas autenticadas da secretaria via Supabase Auth.
-- Upload de fotos via Supabase Storage e classificação real por IA.
-- Alinhamento final do formato do protocolo e contrato JSON com o frontend.
-- Política de armazenamento, rotação e recuperação da chave de criptografia para produção.
-
-O e-mail do reclamante não deve aparecer em respostas nem ser acessível à secretaria. Não commitar chaves, credenciais ou tokens.
+Os testes automatizados usam H2 isolado e não precisam de conexão Supabase. O teste ponta a ponta no Supabase configurado passou com dados fictícios; três registros claramente identificados como testes foram removidos e dois registros não identificados como teste foram preservados. O runtime normal requer configuração local no `.env`, que não deve ser commitado.

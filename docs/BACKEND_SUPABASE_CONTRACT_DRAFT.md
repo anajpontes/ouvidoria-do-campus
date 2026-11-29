@@ -1,94 +1,93 @@
-# Backend and Supabase contract — draft
+# Backend and Supabase contract — demonstration status
 
-> **Status: draft for remaining work.** The backend's Supabase PostgreSQL connection and `POST /api/chamados` are implemented. Code-based tracking, secretary routes, and the operational policies described here are not implemented or finalized.
+> **Status:** the routes below are implemented for the local demonstration. Tracking uses a unique per-report code, but the staff login is not production-grade. The Supabase schema still requires confirmation by its owner.
 
-## Context
+## Context and requirements
 
-The backend uses Spring Boot, Spring Data JPA, and Supabase PostgreSQL. The `POST /api/chamados` route submits a report; tracking and secretary routes are not implemented. This draft records the current state and the remaining API decisions.
+The backend uses Java 17, Spring Boot, Spring Data JPA, and Supabase PostgreSQL. Reports contain a title, description, and location; email is required, AES-GCM encrypted, and stored separately. The staff API does not return the email.
 
-## Requirements already agreed
+The project brief calls for secretary authentication and AI-assisted classification/priority with human review. The backend can use Gemini when `GEMINI_API_KEY` is configured; it sends only title, description, and location, never email. The queue pre-fills suggestions, keeps them separate from reviewed fields, and requires type, priority, and `humanReviewConfirmed: true` in every update. Without a key, on provider failure, or on an invalid response, the report is saved without a suggestion for manual classification. Tracking codes are unique per report and shown on submission, so tracking does not depend on email delivery. Staff access uses environment-configured HTTP Basic authentication. Do not use real or sensitive data with this temporary staff login.
 
-- A report has a title, description, and campus location; a photo is optional, but real upload is deferred until storage is ready.
-- A complainant must provide an email for verification-code delivery and follow-up.
-- The email must not be visible or accessible to the secretary.
-- Viewing a report through the public lookup requires an emailed verification code.
-- The secretary must sign in to access the queue.
-- Staff can filter by status, type, and priority, update a report, and add a short response.
-- Status values are `RECEBIDO`, `EM_ANDAMENTO`, and `RESOLVIDO`.
-- AI classification and priority are suggestions and require human review.
+## Local configuration
 
-## Agreed implementation boundaries
+Copy `backend/.env.example` to `backend/.env` and set values locally:
 
-- Use Supabase PostgreSQL through JDBC/JPA for the application; Hibernate validates the schema with `ddl-auto=validate`. Integration tests use in-memory H2 and do not connect to the shared database.
-- `POST /api/chamados` accepts JSON containing the report and required email, creates a random UUID protocol, and returns the protocol, initial status, and creation time. It does not send an email or include the email in its response.
-- Store the required email separately from the staff-facing `chamados` data and persist both records atomically. Encrypt the email with AES-GCM using a 32-byte key supplied through `FOLLOW_UP_EMAIL_ENCRYPTION_KEY`; never commit the key. Key rotation still needs a production policy.
-- The JPA mapping includes the private table `acompanhamento_privado` (`chamado_id`, `email_cifrado`) and is validated by Hibernate against the configured Supabase database.
-- Email-code delivery, public tracking, and staff queue endpoints are not implemented.
-- Defer photo upload until Supabase Storage and its access policy are agreed. Do not save uploads to local disk as a temporary substitute.
-- Defer secretary endpoints until Supabase Auth is integrated. Keep the existing suggestion/review fields, but defer actual AI classification until a provider is selected.
+- `SUPABASE_DB_URL`, `SUPABASE_DB_USERNAME`, and `SUPABASE_DB_PASSWORD`: PostgreSQL connection.
+- `FOLLOW_UP_EMAIL_ENCRYPTION_KEY`: Base64 encoding of exactly 32 random bytes; preserve it to decrypt existing records.
+- `GEMINI_API_KEY`: optional; configure it as a local or hosting-provider secret. `GEMINI_MODEL` is optional and defaults to `gemini-3.5-flash-lite`.
+- `OUVIDORIA_ADMIN_USER` and `OUVIDORIA_ADMIN_PASSWORD`: staff HTTP Basic credentials.
+- `FRONTEND_ORIGINS`: exact CORS-allowed origins.
 
-## Proposed integration
+Never commit `.env`, credentials, or the encryption key. The stable `FOLLOW_UP_EMAIL_ENCRYPTION_KEY` is also used to derive report-specific access codes; changing it invalidates existing codes and prevents decrypting existing email. Hibernate uses `ddl-auto=validate`; it does not change the schema. Tests use isolated H2 and do not access Supabase.
 
-Spring Boot connects to Supabase PostgreSQL with JDBC/JPA. The application loads local settings from `backend/.env`; tests use H2 to avoid changing the shared database.
+## Data boundaries
 
-Credentials must be supplied through environment variables or another approved secret store. Do not commit credentials or paste them into source code or shared chat.
+- `chamados`: report data, status, reviewed classification/priority, and staff response.
+- `acompanhamento_privado`: encrypted email associated with a report. It must not be returned by public or staff APIs.
+- Photos: upload is not implemented; do not save files to disk as a substitute.
+- Schema changes must be approved by the database owner and delivered as reviewed migrations.
 
-For local execution, set `SUPABASE_DB_PASSWORD` and `FOLLOW_UP_EMAIL_ENCRYPTION_KEY` in `backend/.env`. The encryption key must be Base64 and decode to 32 bytes. Generate a key locally in PowerShell:
-
-```powershell
-$bytes = New-Object byte[] 32
-$rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
-$rng.GetBytes($bytes)
-[Convert]::ToBase64String($bytes)
-$rng.Dispose()
-```
-
-Copy the locally generated value to `FOLLOW_UP_EMAIL_ENCRYPTION_KEY` in `.env`. Do not share it. Keep the same key to decrypt previously stored emails; do not save it in the repository.
-
-## Proposed data boundaries
-
-The versioned SQL documents the initial schema. The follow-up flows are still incomplete:
-
-- `chamados`: report content, location, status, reviewed type/priority, and staff response. Do not include the complainant's email in fields returned to the secretary.
-- `acompanhamento_privado`: store application-encrypted email separately from staff-facing report data. The current API does not expose this record. Future codes must be stored as a secure hash, never in plaintext.
-- Photo: upload is deferred; do not store files on local disk. When Supabase Storage is ready, keep only the object reference in the report record and confirm bucket access and upload limits with the database owner.
-- Future changes to tables, fields, and constraints must be agreed with the database owner and delivered as reviewed migrations.
-
-## API shape
-
-The implemented local route is still subject to frontend and schema review. Other routes below are candidates, not approved or implemented endpoints.
+## Implemented API
 
 ### Public report submission
 
 `POST /api/chamados`
 
-Implemented JSON inputs: `title`, `description`, `location`, and required `email`. Photo upload is not supported. The `201 Created` response contains `protocol`, `status`, and `createdAt`; it never includes the email. The protocol is a random UUID string and is not sufficient to access a report.
+Request:
 
-This route does not send a code. The later lookup flow must require a code sent to the stored email before returning report details.
+```json
+{
+  "title": "Projector is broken",
+  "description": "The projector does not turn on.",
+  "location": "Building B, room 12",
+  "email": "person@example.com"
+}
+```
 
-### Public report lookup
+Returns `201 Created` with `protocol`, `accessCode`, `status`, and `createdAt`; it never returns the email. The access code is shown only in this response, and the submitter must save it. The report and private email are persisted in the same transaction.
 
-The frontend flow has separate steps to request a code and validate it. Candidate routes are:
+### Report tracking
 
-- `POST /api/acompanhamento/codigo` with the report protocol to send a code to the stored email.
-- `POST /api/acompanhamento/consultar` with the report protocol and verification code.
+`POST /api/chamados/consulta`
 
-Return only the report details needed by its author; never return the private email. Route names, code expiry, retries, resend behavior, and email provider still need confirmation. These routes are deferred.
+Request:
 
-### Secretary queue and updates
+```json
+{
+  "protocol": "protocol-returned-on-submission",
+  "accessCode": "individual-code-returned-on-submission"
+}
+```
 
-- `GET /api/secretaria/chamados` with optional status, type, and priority filters.
-- `PATCH /api/secretaria/chamados/{id}` to update the reviewed type/priority, status, and short response.
+The backend derives a distinct HMAC-SHA256 code from the report protocol using a key derived from the stable encryption key. The code is not stored in the database or sent by email; it is returned only when the report is created. If the submitter loses it, this demo has no recovery flow. The response contains `protocol`, `status`, `createdAt`, `updatedAt`, and `teamResponse`, without email. An incorrect code or unknown protocol returns `404`.
 
-Both routes must require secretary authentication. The authentication method and user/role provisioning are still undecided.
+### Staff queue — temporary authentication
 
-## Decisions needed for the remaining implementation
+Routes use HTTP Basic with `OUVIDORIA_ADMIN_USER` and `OUVIDORIA_ADMIN_PASSWORD`. Spring verifies the configured password with BCrypt. This is not Supabase Auth; the demonstration uses one shared account.
 
-1. Database table and column contract, including identifiers and status/type/priority values.
-2. Photo storage: Supabase Storage bucket policy and upload limits.
-3. Email provider and verification-code lifecycle (expiry, retries, resend), plus controls that prevent secretary access to private follow-up data.
-4. Encryption-key storage, rotation, and recovery policy for existing encrypted email data.
-5. Secretary authentication provisioning and access rules using Supabase Auth.
-6. How AI-suggested and human-reviewed type/priority values are represented and which AI provider is used.
+- `GET /api/admin/chamados?status=RECEBIDO&type=...&priority=...` — lists reports with optional filters.
+- `PATCH /api/admin/chamados/{id}` — updates `status`, `type`, `priority`, `humanReviewConfirmed`, and `teamResponse`; type and priority are required, and `humanReviewConfirmed` must be `true`.
 
-Once these points are confirmed, update this draft and implement one backend stage at a time. Do not create the proposed routes or schema as if already approved.
+The queue response includes `suggestedType`/`suggestedPriority` and `reviewedType`/`reviewedPriority`. These routes require authentication and responses omit email. The frontend keeps the Basic credential in `sessionStorage` during the demonstration. Use HTTPS for any hosting, test data only, and strong credentials; this is not a production authentication/authorization design.
+
+## Tests and execution
+
+From `backend`:
+
+```powershell
+.\mvnw.cmd test
+.\mvnw.cmd spring-boot:run
+```
+
+MockMvc tests cover submission, private persistence, tracking, authentication, filters, updates, and CORS using H2. Normal application execution requires valid Supabase configuration/connectivity.
+
+## Remaining production requirements
+
+1. Approve the schema and migrations with the Supabase owner.
+2. Decide whether production needs code expiry, rate limits, and an email-based recovery/delivery flow; the current code is shown once and cannot be recovered.
+3. Define staff authentication/authorization (for example, an approved Supabase Auth integration), secure sessions, and audit trail.
+4. Define encryption-key storage/rotation and retention policy.
+5. Integrate Supabase Storage and validate permissions/limits before photo uploads.
+6. Deploy frontend and backend over HTTPS, configure provider secrets, and restrict CORS to final origins.
+
+Do not claim the full MVP is complete while these brief requirements remain outstanding.
