@@ -99,7 +99,13 @@ Abra `http://localhost:5500`. O endereço da API fica na meta tag `api-base-url`
 
 ## Hospedagem
 
-O projeto ainda não está hospedado. É possível publicar a demonstração com um host estático para o frontend, um host que execute Java para o backend e o PostgreSQL do Supabase. Configure todos os segredos no provedor de hospedagem, use HTTPS, defina a URL da API e a origem CORS e use somente dados de teste enquanto a autenticação de demonstração estiver habilitada. Não exponha um serviço de produção usando as credenciais de demonstração.
+O projeto ainda não está hospedado. Para a apresentação, o Render pode hospedar o frontend como Static Site e o backend como Web Service com Docker; o Supabase continua sendo o banco. O runtime Docker do Render aceita aplicações JVM como este backend Spring Boot ([Docker no Render](https://render.com/docs/docker), [Static Sites](https://render.com/docs/static-sites)).
+
+Para o backend, crie um Web Service usando o repositório, com `backend` como diretório raiz e `Dockerfile` como caminho do Dockerfile. Configure `SUPABASE_DB_URL`, `SUPABASE_DB_USERNAME`, `SUPABASE_DB_PASSWORD`, `FOLLOW_UP_EMAIL_ENCRYPTION_KEY`, `OUVIDORIA_ADMIN_USER`, `OUVIDORIA_ADMIN_PASSWORD` e `FRONTEND_ORIGINS` como variáveis de ambiente do Render. Adicione `GEMINI_API_KEY` se quiser habilitar as sugestões da IA. Nunca coloque valores secretos no Git.
+
+Para o frontend, crie um Static Site com `frontend` como diretório raiz e `.` como diretório publicado. Depois que os dois serviços tiverem URLs públicas, configure a meta tag `api-base-url` de todas as páginas com a URL HTTPS do backend e ajuste `FRONTEND_ORIGINS` para a origem exata do frontend.
+
+Enquanto o login demonstrativo da equipe estiver habilitado, use somente dados sintéticos. Os Web Services gratuitos do Render entram em repouso após 15 minutos sem tráfego e podem levar cerca de um minuto para iniciar novamente; abra e teste o site pouco antes da apresentação. Não use essa publicação para relatos reais.
 
 ## CI
 

@@ -99,7 +99,13 @@ Open `http://localhost:5500`. The API address is configured by the `api-base-url
 
 ## Deployment
 
-The project is not deployed yet. A demonstration deployment is possible with a static frontend host, a Java-capable backend host, and Supabase PostgreSQL. Configure all secrets in the hosting provider, use HTTPS, set the frontend API URL and CORS origin, and use test data only while demonstration authentication remains enabled. Do not expose a production service using the demo credentials.
+The project is not deployed yet. For a class presentation, Render can host the frontend as a Static Site and the backend as a Docker Web Service; Supabase remains the database. Render's Docker runtime supports JVM applications such as this Spring Boot backend ([Docker on Render](https://render.com/docs/docker), [Static Sites](https://render.com/docs/static-sites)).
+
+For the backend, create a Web Service from the repository with `backend` as the root directory and `Dockerfile` as the Dockerfile path. Configure `SUPABASE_DB_URL`, `SUPABASE_DB_USERNAME`, `SUPABASE_DB_PASSWORD`, `FOLLOW_UP_EMAIL_ENCRYPTION_KEY`, `OUVIDORIA_ADMIN_USER`, `OUVIDORIA_ADMIN_PASSWORD`, and `FRONTEND_ORIGINS` as Render environment variables. Add `GEMINI_API_KEY` if AI suggestions should be enabled. Never put secret values in Git.
+
+For the frontend, create a Static Site with `frontend` as the root directory and `.` as the publish directory. After both services have their public URLs, set the `api-base-url` meta tag on every frontend page to the backend's HTTPS URL, then set `FRONTEND_ORIGINS` to the exact frontend origin.
+
+Use synthetic data only while the demonstration staff login is enabled. Render's free web services spin down after 15 minutes without traffic and can take about a minute to start again, so open and test the site shortly before presenting. Do not use this deployment for real reports.
 
 ## CI
 
